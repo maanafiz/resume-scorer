@@ -223,9 +223,31 @@
    "kind": "hard",
    "aliases": [
     "asp.net",
-    "asp.net mvc",
     "asp.net web api",
     "web api"
+   ],
+   "implies": [
+    ".NET"
+   ]
+  },
+  {
+   "name": "MVC",
+   "kind": "hard",
+   "aliases": [
+    "mvc",
+    "model-view-controller",
+    "model view controller"
+   ],
+   "implies": [
+    "Design Patterns"
+   ]
+  },
+  {
+   "name": "WCF",
+   "kind": "hard",
+   "aliases": [
+    "wcf",
+    "windows communication foundation"
    ],
    "implies": [
     ".NET"
@@ -524,6 +546,19 @@
    "implies": []
   },
   {
+   "name": "Database Development",
+   "kind": "hard",
+   "aliases": [
+    "database development",
+    "database developer",
+    "database programming",
+    "database engineering"
+   ],
+   "implies": [
+    "Databases"
+   ]
+  },
+  {
    "name": "Database Design",
    "kind": "hard",
    "aliases": [
@@ -773,7 +808,8 @@
     "amazon web services"
    ],
    "implies": [
-    "Cloud"
+    "Cloud",
+    "Cloud Computing"
    ]
   },
   {
@@ -884,10 +920,64 @@
    ]
   },
   {
+   "name": "Ansible",
+   "kind": "hard",
+   "aliases": [
+    "ansible"
+   ],
+   "implies": [
+    "Infrastructure as Code"
+   ]
+  },
+  {
+   "name": "Puppet",
+   "kind": "hard",
+   "aliases": [
+    "cs:Puppet"
+   ],
+   "implies": [
+    "Infrastructure as Code"
+   ]
+  },
+  {
+   "name": "Chef",
+   "kind": "hard",
+   "aliases": [
+    "cs:Chef"
+   ],
+   "implies": [
+    "Infrastructure as Code"
+   ]
+  },
+  {
+   "name": "VMware",
+   "kind": "hard",
+   "aliases": [
+    "vmware",
+    "vsphere",
+    "esxi"
+   ],
+   "implies": [
+    "Virtualization"
+   ]
+  },
+  {
+   "name": "Virtualization",
+   "kind": "hard",
+   "aliases": [
+    "virtualization",
+    "virtualisation",
+    "virtual machines",
+    "hyper-v"
+   ],
+   "implies": []
+  },
+  {
    "name": "Infrastructure as Code",
    "kind": "hard",
    "aliases": [
     "infrastructure as code",
+    "configuration as code",
     "iac",
     "bicep",
     "arm templates",
@@ -904,7 +994,8 @@
     "azure cloud"
    ],
    "implies": [
-    "Cloud"
+    "Cloud",
+    "Cloud Computing"
    ]
   },
   {
@@ -979,10 +1070,17 @@
     "cloud services",
     "cloud platforms",
     "cloud platform",
-    "cloud computing",
     "cloud-native",
     "cloud native",
     "cloud environment"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Cloud Computing",
+   "kind": "hard",
+   "aliases": [
+    "cloud computing"
    ],
    "implies": []
   },
@@ -1032,15 +1130,33 @@
     "ci/cd",
     "ci cd",
     "cicd",
-    "continuous integration",
-    "continuous delivery",
-    "continuous deployment",
     "ci/cd pipelines",
     "build pipelines",
     "deployment pipelines"
    ],
    "implies": [
     "DevOps"
+   ]
+  },
+  {
+   "name": "Continuous Integration",
+   "kind": "hard",
+   "aliases": [
+    "continuous integration"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "Continuous Delivery",
+   "kind": "hard",
+   "aliases": [
+    "continuous delivery",
+    "continuous deployment"
+   ],
+   "implies": [
+    "CI/CD"
    ]
   },
   {
@@ -1141,13 +1257,23 @@
    "kind": "hard",
    "aliases": [
     "git",
-    "version control",
-    "version control systems",
-    "source control",
-    "source control systems",
-    "distributed source control",
     "github",
     "bitbucket"
+   ],
+   "implies": [
+    "Source Control"
+   ]
+  },
+  {
+   "name": "Source Control",
+   "kind": "hard",
+   "aliases": [
+    "source control",
+    "source control management",
+    "source control systems",
+    "distributed source control",
+    "version control",
+    "version control systems"
    ],
    "implies": []
   },
@@ -1323,7 +1449,9 @@
    "name": "Testing",
    "kind": "hard",
    "aliases": [
-    "testing",
+    "software testing",
+    "manual testing",
+    "testing practices",
     "cs:QA",
     "quality assurance",
     "test coverage"
@@ -1587,10 +1715,20 @@
     "system design",
     "architecture principles",
     "solution architecture",
-    "design and architecture",
-    "architectural"
+    "design and architecture"
    ],
    "implies": []
+  },
+  {
+   "name": "Architectural Design",
+   "kind": "hard",
+   "aliases": [
+    "architectural design",
+    "architecture design"
+   ],
+   "implies": [
+    "Software Architecture"
+   ]
   },
   {
    "name": "Design Patterns",
@@ -1757,11 +1895,9 @@
    "name": "Workflow Orchestration",
    "kind": "hard",
    "aliases": [
-    "workflow",
-    "workflows",
     "workflow orchestration",
-    "schedulers",
-    "scheduler",
+    "workflow engine",
+    "workflow engines",
     "job scheduling",
     "hangfire",
     "quartz"
@@ -1863,14 +1999,21 @@
    ]
   },
   {
+   "name": "Machine Learning",
+   "kind": "hard",
+   "aliases": [
+    "machine learning",
+    "cs:ML"
+   ],
+   "implies": []
+  },
+  {
    "name": "AI",
    "kind": "hard",
    "aliases": [
     "cs:AI",
     "artificial intelligence",
     "ai/ml",
-    "machine learning",
-    "cs:ML",
     "llm",
     "llms",
     "genai",
@@ -1917,6 +2060,15 @@
     "software development life cycle",
     "development lifecycle",
     "development lifecycles"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Coding",
+   "kind": "hard",
+   "aliases": [
+    "coding",
+    "code"
    ],
    "implies": []
   },
@@ -2004,7 +2156,9 @@
    "aliases": [
     "requirements gathering",
     "requirements analysis",
-    "requirements"
+    "gathering requirements",
+    "requirement gathering",
+    "business requirements"
    ],
    "implies": []
   },
@@ -2015,7 +2169,9 @@
     "production systems",
     "production software",
     "production environments",
-    "production"
+    "production environment",
+    "production support",
+    "production issues"
    ],
    "implies": []
   },
@@ -2040,8 +2196,18 @@
    "kind": "hard",
    "aliases": [
     "product roadmap",
-    "roadmap",
-    "roadmaps"
+    "product roadmaps"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Vendor Relations",
+   "kind": "hard",
+   "aliases": [
+    "vendor relations",
+    "vendor relationships",
+    "vendor management",
+    "managing vendors"
    ],
    "implies": []
   },
@@ -2295,9 +2461,9 @@
    "kind": "soft",
    "aliases": [
     "organized",
+    "organised",
     "highly organized",
-    "organizational skills",
-    "organisation"
+    "organizational skills"
    ],
    "implies": []
   },
@@ -2323,9 +2489,10 @@
    "kind": "soft",
    "aliases": [
     "time management",
-    "deadlines",
-    "timely delivery",
-    "on time"
+    "meet deadlines",
+    "meeting deadlines",
+    "manage your time",
+    "timely delivery"
    ],
    "implies": []
   },
@@ -2347,7 +2514,7 @@
    "aliases": [
     "adaptability",
     "adaptable",
-    "flexible",
+    "adapt to change",
     "ever changing",
     "ever-changing",
     "learn quickly",
@@ -2360,8 +2527,7 @@
    "kind": "soft",
    "aliases": [
     "ownership",
-    "owned",
-    "own",
+    "take ownership",
     "accountability",
     "accountable",
     "self-sufficient",
@@ -2393,8 +2559,7 @@
     "build relationships",
     "relationship building",
     "builds relationships",
-    "stakeholder management",
-    "stakeholders"
+    "stakeholder management"
    ],
    "implies": []
   },
@@ -2402,10 +2567,10 @@
    "name": "Presentation Skills",
    "kind": "soft",
    "aliases": [
-    "presentation",
+    "presentation skills",
     "presentations",
     "presenting",
-    "present"
+    "public speaking"
    ],
    "implies": []
   },
@@ -2451,9 +2616,8 @@
    "name": "Reliability",
    "kind": "soft",
    "aliases": [
-    "reliability",
-    "reliable",
-    "dependable"
+    "dependable",
+    "dependability"
    ],
    "implies": []
   },
@@ -2473,7 +2637,9 @@
     "customer-focused",
     "customer service",
     "client-facing",
-    "customer-facing"
+    "customer-facing",
+    "customer interaction",
+    "customer interactions"
    ],
    "implies": []
   },
@@ -2489,11 +2655,13 @@
    "implies": []
   },
   {
-   "name": "Feedback",
+   "name": "Constructive Feedback",
    "kind": "soft",
    "aliases": [
     "constructive feedback",
-    "feedback"
+    "give and receive feedback",
+    "giving feedback",
+    "receiving feedback"
    ],
    "implies": []
   },
@@ -2512,7 +2680,7 @@
    "kind": "soft",
    "aliases": [
     "curiosity",
-    "curious",
+    "intellectually curious",
     "eager to learn",
     "continuous learning",
     "growth mindset"

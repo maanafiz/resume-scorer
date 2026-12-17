@@ -142,8 +142,9 @@ export default function ReportView({
                 <span><i style={{ background: "var(--good)" }} /> On your resume</span>
                 <span><i style={{ background: "var(--bad)" }} /> Missing</span>
                 <span><i style={{ background: "var(--warn)" }} /> Related skill found</span>
+                {r.setAside.length > 0 && <span><i style={{ background: "var(--ink-3)" }} /> About the company or pay, not checked</span>}
               </div>
-              <Highlight text={r.postingText} spans={r.postingSpans} rows={[...r.hardRows, ...r.softRows]} terms={r.otherTerms} side="posting" />
+              <Highlight text={r.postingText} spans={r.postingSpans} rows={[...r.hardRows, ...r.softRows]} terms={r.otherTerms} side="posting" aside={r.setAside} />
             </section>
           )}
           {tab === "resume" && (
@@ -189,7 +190,7 @@ function SkillSection({
   const [filter, setFilter] = useState<Filter>("all");
   const found = rows.filter((r) => r.status !== "missing").length + extra.filter((e) => e.status === "match").length;
   const total = rows.length + extra.length;
-  const missingNames = [...rows.filter((r) => r.status === "missing").map((r) => r.skill), ...extra.filter((e) => e.status === "missing").map((e) => e.term)];
+  const missingNames = [...rows.filter((r) => r.status === "missing").map((r) => r.label), ...extra.filter((e) => e.status === "missing").map((e) => e.term)];
   const keep = (status: string) => filter === "all" || (filter === "missing" ? status === "missing" : status !== "missing");
   const shown = rows.filter((r) => keep(r.status));
   const shownExtra = extra.filter((e) => keep(e.status));
@@ -246,7 +247,7 @@ function SkillSection({
                       <span className="skill-name">
                         <StatusDot status={row.status} />
                         <span>
-                          {row.skill}
+                          {row.label}
                           {row.status === "partial" && row.via ? <div className="via">Related: {row.via}</div> : null}
                         </span>
                       </span>

@@ -20,8 +20,8 @@ export interface Report {
   issues: { searchability: number; tips: number; formatting: number };
 }
 
-export function buildReport(scan: Pick<Scan, "resume" | "posting" | "title">): Report {
-  const result = analyse(scan.resume.text, scan.posting, scan.title || undefined);
+export function buildReport(scan: Pick<Scan, "resume" | "posting" | "title"> & { company?: string }): Report {
+  const result = analyse(scan.resume.text, scan.posting, scan.title || undefined, scan.company || undefined);
   const s = searchability(scan.resume, result.title, scan.posting);
   const t = recruiterTips(scan.resume.text, scan.posting, result.title);
   const f = formatting(scan.resume);

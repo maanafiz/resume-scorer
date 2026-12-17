@@ -278,6 +278,7 @@ table.skills tr.missing td:first-child { color: var(--ink); }
 .doc mark.h-match { background: var(--good-soft); box-shadow: inset 0 -2px 0 var(--good); }
 .doc mark.h-missing { background: var(--bad-soft); box-shadow: inset 0 -2px 0 var(--bad); }
 .doc mark.h-partial { background: var(--warn-soft); box-shadow: inset 0 -2px 0 var(--warn); }
+.doc .aside { color: var(--ink-3); opacity: 0.6; }
 .doc mark.h-extra { background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-bottom: 16px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }

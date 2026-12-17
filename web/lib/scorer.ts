@@ -7,6 +7,8 @@ export type Status = "match" | "partial" | "missing";
 
 export interface SkillRow {
   skill: string;
+  /** How the posting writes it, e.g. "Continuous integration". */
+  label: string;
   posting: number;
   resume: number;
   status: Status;
@@ -38,15 +40,17 @@ export interface ScoreResult {
   resumeSpans: Span[];
   postingText: string;
   resumeText: string;
+  /** Parts of the posting about the company, pay or benefits, left out of keyword picking. */
+  setAside: [number, number][];
 }
 
-// Settings (tuned against 4 Jobscan scans, Dec 2026). Same as scorer.py.
-export const WEIGHT_HARD = 0.7;
+// Settings (retuned Dec 17 2026 against 4 Jobscan scans). Same as scorer.py.
+export const WEIGHT_HARD = 0.6;
 export const WEIGHT_SOFT = 0.1;
-export const WEIGHT_BASICS = 0.2;
+export const WEIGHT_BASICS = 0.3;
 const IMPLIED_CREDIT = 0.0;
 const OTHER_TERM_WEIGHT = 0.5;
-const COUNT_POWER = 0.5;
+const COUNT_POWER = 1.0;
 
 interface SkillDef {
   name: string;
@@ -92,6 +96,8 @@ function aliasPattern(alias: string): string {
   return `(?<![a-z0-9])${core}(?![a-z0-9])`;
 }
 
+type Surfaces = Map<string, Map<string, number>>;
+
 interface Rule {
   rx: RegExp;
   name: string;
@@ -115,8 +121,9 @@ export class Matcher {
     }
   }
 
-  /** Counts per skill, and the matched spans (on the normalized text). */
-  find(text: string): { counts: Map<string, number>; spans: Span[] } {
+  /** Counts per skill, and the matched spans (on the normalized text).
+   * If `surfaces` is given, it collects how each skill was written. */
+  find(text: string, surfaces?: Surfaces): { counts: Map<string, number>; spans: Span[] } {
     text = normalize(text);
     const hits: Span[] = [];
     for (const { rx, name } of this.rules) {
@@ -138,6 +145,14 @@ export class Matcher {
       if (taken.some((t) => h.start < t.end && t.start < h.end)) continue;
       taken.push(h);
       counts.set(h.name, (counts.get(h.name) ?? 0) + 1);
+      if (surfaces) {
+        const w = text.slice(h.start, h.end).replace(/\s+/g, " ").trim();
+        if (!surfaces.has(h.name)) surfaces.set(h.name, new Map());
+        const forms = surfaces.get(h.name)!;
+        let key = w;
+        for (const k of forms.keys()) if (k.toLowerCase() === w.toLowerCase()) { key = k; break; }
+        forms.set(key, (forms.get(key) ?? 0) + 1);
+      }
     }
     return { counts, spans: taken };
   }
@@ -158,6 +173,83 @@ export class Matcher {
   }
 }
 
+// ---------------- Posting clean-up ----------------
+// Headings that start text about the company, pay or benefits. Their sections
+// are left out of keyword picking until a heading about the job itself.
+const BOILER_HEAD = new RegExp(
+  "^(about (?!(?:the |this )?(?:role|team|job|position|opportunity)\\b|you\\b)\\S.*" +
+    "|pay (?:transparency|ranges?)\\b.*|salary(?: range)?\\b.*|compensation\\b.*" +
+    "|(?:our )?benefits\\b.*|perks\\b.*|what we offer\\b.*|equal (?:employment )?opportunit.*" +
+    "|eeo\\b.*|accommodations?\\b.*|diversity\\b.*|our commitment\\b.*|why (?:join|work)\\b.*" +
+    "|life at\\b.*|who we are\\b.*)$",
+  "i",
+);
+const JOB_HEAD = new RegExp(
+  "^(?:the (?:role|challenge|opportunity)\\b.*|about (?:the |this )?(?:role|team|job|position)\\b.*|about you\\b.*" +
+    "|(?:main |key |your )?responsibilit.*|what you(?:'ll| will) (?:do|bring|need).*|(?:additional |minimum |basic )?requirements\\b.*" +
+    "|(?:minimum |preferred |basic |required )?qualifications\\b.*|must have.*|nice to have.*|(?:required |preferred )?skills\\b.*" +
+    "|job description\\b.*|duties\\b.*|you (?:have|bring|will)\\b.*|who you are\\b.*)$",
+  "i",
+);
+
+function isHeading(line: string): boolean {
+  return line.length > 0 && line.length <= 80 && !/[.,;]$/.test(line);
+}
+
+/** Fills set-aside text so positions in the posting stay the same. */
+export const BLANK = "\u2007";
+
+/** Blank out company, pay and benefits sections of a normalized posting. */
+export function stripBoilerplate(text: string): { text: string; ranges: [number, number][] } {
+  const out: string[] = [];
+  const ranges: [number, number][] = [];
+  let skipping = false;
+  let pos = 0;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim().replace(/:+$/, "").trim();
+    if (isHeading(line)) {
+      if (BOILER_HEAD.test(line)) skipping = true;
+      else if (JOB_HEAD.test(line)) skipping = false;
+    }
+    if (skipping && raw) {
+      out.push(BLANK.repeat(raw.length));
+      const last = ranges[ranges.length - 1];
+      if (last && last[1] >= pos - 1) last[1] = pos + raw.length;
+      else ranges.push([pos, pos + raw.length]);
+    } else {
+      out.push(raw);
+    }
+    pos += raw.length + 1;
+  }
+  return { text: out.join("\n"), ranges };
+}
+
+const NAME_STOP = new Set(["inc", "ltd", "llc", "corp", "co", "the", "and", "of", "group"]);
+
+/** Words and short forms of the company's name: 'Electronic Arts (EA)' -> electronic, arts, ea. */
+export function nameWords(company?: string): Set<string> {
+  const words = new Set<string>();
+  if (company) {
+    for (const w of company.match(/[A-Za-z][A-Za-z0-9&]*/g) ?? []) words.add(w.toLowerCase());
+    const caps = (company.replace(/\(.*?\)/g, "").match(/[A-Za-z][A-Za-z0-9&]*/g) ?? []).filter((w) => /[A-Z]/.test(w[0]));
+    if (caps.length >= 2) words.add(caps.map((w) => w[0]).join("").toLowerCase());
+  }
+  return new Set([...words].filter((w) => !NAME_STOP.has(w)));
+}
+
+/** Acronyms the posting spells out as a name: 'Electronic Arts Information Technology (EAIT)'. */
+function namedAcronyms(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/((?:[A-Z][\w&-]*\s+){1,6})\(([A-Z]{2,8})\)/g)) {
+    const initials = m[1].split(/\s+/).filter(Boolean).map((w) => w[0]).join("");
+    if (initials.toUpperCase().endsWith(m[2]) || m[2] === initials.toUpperCase()) out.add(m[2].toLowerCase());
+  }
+  return out;
+}
+
+/** A bare acronym counts only this close to a known hard skill, on the same line. */
+const NEAR = 30;
+
 const TECH_TOKEN = /(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9.+#\/\-]*[A-Za-z0-9+#](?![A-Za-z0-9])/g;
 
 function stripChars(s: string, chars: string, left: boolean, right: boolean): string {
@@ -176,8 +268,9 @@ function looksTechnical(tok: string): boolean {
   return false;
 }
 
-function otherTerms(posting: string, taken: Span[]) {
+function otherTerms(posting: string, taken: Span[], matcher: Matcher, company?: string) {
   const text = normalize(posting);
+  const skip = new Set([...nameWords(company), ...namedAcronyms(text)]);
   const found = new Map<string, { term: string; count: number }>();
   TECH_TOKEN.lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -186,6 +279,20 @@ function otherTerms(posting: string, taken: Span[]) {
     const e = s + m[0].length;
     if (taken.some((t) => s < t.end && t.start < e)) continue;
     const tok = stripChars(m[0], ".-/", false, true);
+    const low = tok.toLowerCase();
+    const isUpper = tok === tok.toUpperCase() && /[A-Za-z]/.test(tok);
+    if (skip.has(low) || [...skip].some((a) => a.length >= 2 && isUpper && low.startsWith(a) && low.length - a.length <= 3)) continue;
+    if (/^[A-Z][A-Z0-9]{1,6}$/.test(tok)) {
+      // Plain acronyms (EA, FIFA, PAY) are usually names, not tools: keep one
+      // only when it sits next to a known skill, as in "WCF, REST, jQuery".
+      const ms = s;
+      const me = e;
+      const near = (t: Span) => {
+        const [a, b] = t.end <= ms ? [t.end, ms] : [me, t.start];
+        return matcher.skills.get(t.name)?.kind === "hard" && b - a >= 0 && b - a <= NEAR && !text.slice(a, b).includes("\n");
+      };
+      if (!taken.some(near)) continue;
+    }
     if (looksTechnical(tok)) {
       const key = tok.toLowerCase();
       if (!found.has(key)) found.set(key, { term: tok, count: 0 });
@@ -204,7 +311,25 @@ function importance(freq: number): number {
   return 1 + 0.5 * Math.min(freq - 1, 2);
 }
 
-function scoreBucket(p: Map<string, number>, r: Map<string, number>, matcher: Matcher, kind: Kind) {
+/** Show the skill the way the posting writes it ("Continuous integration", "CSS3"). */
+function labelFor(name: string, surfaces?: Surfaces): string {
+  const forms = surfaces?.get(name);
+  if (!forms || forms.size === 0) return name;
+  let best = "";
+  let bc = -1;
+  for (const [f, c] of forms) {
+    if (c > bc || (c === bc && f.length > best.length)) {
+      best = f;
+      bc = c;
+    }
+  }
+  const strip = (x: string) => x.toLowerCase().replace(/s+$/, "");
+  if (best.toLowerCase() === name.toLowerCase() || strip(best) === strip(name)) return name;
+  if (best === best.toLowerCase() && best !== best.toUpperCase()) best = best[0].toUpperCase() + best.slice(1);
+  return best;
+}
+
+function scoreBucket(p: Map<string, number>, r: Map<string, number>, matcher: Matcher, kind: Kind, surfaces?: Surfaces) {
   const rows: SkillRow[] = [];
   const resumeImplies = new Map<string, string>();
   for (const name of r.keys()) {
@@ -249,7 +374,7 @@ function scoreBucket(p: Map<string, number>, r: Map<string, number>, matcher: Ma
     }
     totalW += w;
     gotW += w * credit;
-    rows.push({ skill: name, posting: pc, resume: rc, status, via, weight: w });
+    rows.push({ skill: name, label: labelFor(name, surfaces), posting: pc, resume: rc, status, via, weight: w });
   }
   const pct = totalW ? (100 * gotW) / totalW : 100;
   rows.sort((a, b) => {
@@ -306,18 +431,22 @@ export function pyRound(x: number): number {
 
 let shared: Matcher | null = null;
 
-export function analyse(resume: string, posting: string, title?: string): ScoreResult {
+export function analyse(resume: string, posting: string, title?: string, company?: string): ScoreResult {
   const matcher = (shared ??= new Matcher());
-  const p = matcher.find(posting);
+  const fullPosting = posting;
+  const cleaned = stripBoilerplate(normalize(posting));
+  posting = cleaned.text;
+  const surfaces: Surfaces = new Map();
+  const p = matcher.find(posting, surfaces);
   const r = matcher.find(resume);
 
-  const hard = scoreBucket(p.counts, r.counts, matcher, "hard");
-  const soft = scoreBucket(p.counts, r.counts, matcher, "soft");
+  const hard = scoreBucket(p.counts, r.counts, matcher, "hard", surfaces);
+  const soft = scoreBucket(p.counts, r.counts, matcher, "soft", surfaces);
 
   let hw = hard.totalW;
   let hg = hard.gotW;
   const extras: TermRow[] = [];
-  for (const info of otherTerms(posting, p.spans).values()) {
+  for (const info of otherTerms(posting, p.spans, matcher, company).values()) {
     const rc = countTerm(resume, info.term);
     hw += OTHER_TERM_WEIGHT;
     hg += rc ? OTHER_TERM_WEIGHT : 0;
@@ -325,7 +454,7 @@ export function analyse(resume: string, posting: string, title?: string): ScoreR
   }
   const hardAll = hw ? (100 * hg) / hw : 100;
 
-  const ptitle = guessTitle(posting, title);
+  const ptitle = guessTitle(fullPosting, title);
   const b = basics(resume, ptitle);
   const overall = WEIGHT_HARD * hardAll + WEIGHT_SOFT * soft.pct + WEIGHT_BASICS * b.pct;
   return {
@@ -340,7 +469,8 @@ export function analyse(resume: string, posting: string, title?: string): ScoreR
     title: ptitle,
     postingSpans: p.spans.slice().sort((a, b) => a.start - b.start),
     resumeSpans: r.spans.slice().sort((a, b) => a.start - b.start),
-    postingText: normalize(posting),
+    postingText: normalize(fullPosting),
     resumeText: normalize(resume),
+    setAside: cleaned.ranges,
   };
 }

@@ -33,14 +33,17 @@ On Windows, type `python` instead of `python3`.
 ## Useful options
 
 - `--title "Senior Software Developer"` sets the job title to look for on your resume. Without it, the first line of the posting is used.
+- `--company "Electronic Arts (EA)"` keeps the company's name and short forms out of the keywords.
 - `--missing-only` hides what already matched.
 - `--json` prints the result for other tools.
 
 ## How the score works
 
-- **Hard skills (70%):** technical skills, tools and methods. A skill named more often in the posting counts more, and you get less credit if the resume names it fewer times than the posting does.
+- **Hard skills (60%):** technical skills, tools and methods. A skill named more often in the posting counts more, and you get less credit if the resume names it fewer times than the posting does.
 - **Soft skills (10%):** communication, leadership, collaboration and similar.
-- **Basics (20%):** job title on the resume, email, phone, and Experience, Education and Skills sections.
+- **Basics (30%):** job title on the resume, email, phone, and Experience, Education and Skills sections.
+
+Sections about the company, pay or benefits ("About Electronic Arts", "Pay ranges") are left out when picking keywords, until a heading about the job comes back. Each skill is shown the way the posting writes it.
 
 Words mean the same thing across spellings, so ".NET Core" and "ASP.NET Core", or "SQL Server" and "MSSQL", count as one skill. A skill your resume only shows indirectly (Redis, when the posting asks for "caching") is listed but not counted, because Jobscan wants the exact words.
 
@@ -48,15 +51,15 @@ The skill lists live in `skills.py`. To add a skill, copy a line there and chang
 
 ## How close it is to Jobscan
 
-Tested on four Jobscan scans from December 2026, using the resume versions that were scanned:
+Tested on four Jobscan scans from December 2026, using the resume versions that were scanned (retuned Dec 17 after the keyword fixes):
 
 | Job | This tool | Jobscan |
 |---|---|---|
-| Staples | 60% | 60% |
+| Staples | 63% | 60% |
 | Emburse | 62% | 57% |
-| Geotab | 55% | 57% |
+| Geotab | 57% | 57% |
 | Phreesia | 63% | 64% |
 
-On average it lands within 2 points. Four scans is a small test, so expect it to be off by more on some postings. To re-check with new scans, add them to the `calibration` folder and run `python3 calibrate.py`.
+On average it lands within about 2 points. All four scored in the 55 to 65 range, so it is less sure on low matches. Four scans is a small test, so expect it to be off by more on some postings. To re-check with new scans, add them to the `calibration` folder and run `python3 calibrate.py`.
 
 Only add a missing skill to your resume if it is true for you.

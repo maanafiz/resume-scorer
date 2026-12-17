@@ -23,13 +23,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skills import SKILLS, NOT_SKILLS, HARD, SOFT, INTERCHANGEABLE  # noqa: E402
 
-# ---------------- Settings (tuned against 4 Jobscan scans, Dec 2026) ----------------
-WEIGHT_HARD = 0.70       # share of the overall score from hard skills
+# ---------------- Settings (retuned Dec 17 2026 against 4 Jobscan scans, after the keyword fixes) ----------------
+WEIGHT_HARD = 0.60       # share of the overall score from hard skills
 WEIGHT_SOFT = 0.10       # share from soft skills
-WEIGHT_BASICS = 0.20     # share from basics (job title, contact info, sections)
+WEIGHT_BASICS = 0.30     # share from basics (job title, contact info, sections)
 IMPLIED_CREDIT = 0.0     # credit when the resume shows a skill only indirectly
 OTHER_TERM_WEIGHT = 0.5  # weight of extra terms not in the skill lists
-COUNT_POWER = 0.5       # >0: a skill named less often in the resume than in the posting gets less credit
+COUNT_POWER = 1.0       # >0: a skill named less often in the resume than in the posting gets less credit
 WORD_CHARS = "a-z0-9"
 
 
@@ -141,8 +141,9 @@ class Matcher:
                 self.rules.append((re.compile(pat, 0 if cs else re.IGNORECASE), name, len(raw)))
         self._implied_cache = {}
 
-    def find(self, text):
-        """Return {skill: count} and the list of matched spans."""
+    def find(self, text, surfaces=None):
+        """Return {skill: count} and the list of matched spans.
+        If `surfaces` is a dict, it collects how each skill was written."""
         text = normalize(text)
         hits = []
         for rx, name, _ in self.rules:
@@ -153,10 +154,15 @@ class Matcher:
         taken = []
         counts = {}
         for s, e, name in hits:
-            if any(s < te and ts < e for ts, te in taken):
+            if any(s < te and ts < e for ts, te, _ in taken):
                 continue
-            taken.append((s, e))
+            taken.append((s, e, name))
             counts[name] = counts.get(name, 0) + 1
+            if surfaces is not None:
+                w = re.sub(r"\s+", " ", text[s:e]).strip()
+                forms = surfaces.setdefault(name, {})
+                key = next((k for k in forms if k.lower() == w.lower()), w)
+                forms[key] = forms.get(key, 0) + 1
         return counts, taken
 
     def implied_by(self, name, seen=None):
@@ -175,6 +181,74 @@ class Matcher:
         return out
 
 
+# ---------------- Posting clean-up ----------------
+# Headings that start text about the company, pay or benefits. Their sections
+# are left out of keyword picking until a heading about the job itself.
+BOILER_HEAD = re.compile(
+    r"^(about (?!(?:the |this )?(?:role|team|job|position|opportunity)\b|you\b)\S.*"
+    r"|pay (?:transparency|ranges?)\b.*|salary(?: range)?\b.*|compensation\b.*"
+    r"|(?:our )?benefits\b.*|perks\b.*|what we offer\b.*|equal (?:employment )?opportunit.*"
+    r"|eeo\b.*|accommodations?\b.*|diversity\b.*|our commitment\b.*|why (?:join|work)\b.*"
+    r"|life at\b.*|who we are\b.*)$", re.I)
+JOB_HEAD = re.compile(
+    r"^(?:the (?:role|challenge|opportunity)\b.*|about (?:the |this )?(?:role|team|job|position)\b.*|about you\b.*"
+    r"|(?:main |key |your )?responsibilit.*|what you(?:'ll| will) (?:do|bring|need).*|(?:additional |minimum |basic )?requirements\b.*"
+    r"|(?:minimum |preferred |basic |required )?qualifications\b.*|must have.*|nice to have.*|(?:required |preferred )?skills\b.*"
+    r"|job description\b.*|duties\b.*|you (?:have|bring|will)\b.*|who you are\b.*)$", re.I)
+
+
+def is_heading(line):
+    return 0 < len(line) <= 80 and not line.endswith((".", ",", ";"))
+
+
+BLANK = "\u2007"  # fills set-aside text so positions in the posting stay the same
+
+
+def strip_boilerplate(text):
+    """Blank out company, pay and benefits sections of a normalized posting.
+    Returns the masked text and the (start, end) ranges that were set aside."""
+    out, ranges, skipping, pos = [], [], False, 0
+    for raw in text.split("\n"):
+        line = raw.strip().rstrip(":").strip()
+        if is_heading(line):
+            if BOILER_HEAD.match(line):
+                skipping = True
+            elif JOB_HEAD.match(line):
+                skipping = False
+        if skipping and raw:
+            out.append(BLANK * len(raw))
+            if ranges and ranges[-1][1] >= pos - 1:
+                ranges[-1] = (ranges[-1][0], pos + len(raw))
+            else:
+                ranges.append((pos, pos + len(raw)))
+        else:
+            out.append(raw)
+        pos += len(raw) + 1
+    return "\n".join(out), ranges
+
+
+def name_words(company):
+    """Words and short forms of the company's name: 'Electronic Arts (EA)' -> electronic, arts, ea."""
+    words = set()
+    if company:
+        for w in re.findall(r"[A-Za-z][A-Za-z0-9&]*", company):
+            words.add(w.lower())
+        caps = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9&]*", re.sub(r"\(.*?\)", "", company)) if w[0].isupper()]
+        if len(caps) >= 2:
+            words.add("".join(w[0] for w in caps).lower())
+    return {w for w in words if w not in {"inc", "ltd", "llc", "corp", "co", "the", "and", "of", "group"}}
+
+
+def named_acronyms(text):
+    """Acronyms the posting spells out as a name: 'Electronic Arts Information Technology (EAIT)'."""
+    out = set()
+    for m in re.finditer(r"((?:[A-Z][\w&-]*\s+){1,6})\(([A-Z]{2,8})\)", text):
+        initials = "".join(w[0] for w in m.group(1).split())
+        if initials.upper().endswith(m.group(2)) or m.group(2) == initials.upper():
+            out.add(m.group(2).lower())
+    return out
+
+
 TECH_TOKEN = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9.+#/\-]*[A-Za-z0-9+#](?![A-Za-z0-9])")
 
 
@@ -190,14 +264,31 @@ def looks_technical(tok):
     return False
 
 
-def other_terms(posting, taken_spans):
+SKILL_KIND = {n: k for n, k, _, _ in SKILLS}
+NEAR = 30  # a bare acronym counts only this close to a known hard skill, on the same line
+
+
+def other_terms(posting, taken_spans, company=None):
     """Spot tech-looking words in the posting that the skill lists don't cover."""
     text = normalize(posting)
+    skip = name_words(company) | named_acronyms(text)
     found = {}
     for m in TECH_TOKEN.finditer(text):
-        if any(m.start() < te and ts < m.end() for ts, te in taken_spans):
+        if any(m.start() < te and ts < m.end() for ts, te, _ in taken_spans):
             continue
         tok = m.group(0).rstrip(".-/")
+        low = tok.lower()
+        if low in skip or any(len(a) >= 2 and tok.isupper() and low.startswith(a) and len(low) - len(a) <= 3 for a in skip):
+            continue
+        if re.fullmatch(r"[A-Z][A-Z0-9]{1,6}", tok):
+            # Plain acronyms (EA, FIFA, PAY) are usually names, not tools: keep one
+            # only when it sits next to a known skill, as in "WCF, REST, jQuery".
+            def near(ts, te, name):
+                a, b = (te, m.start()) if te <= m.start() else (m.end(), ts)
+                return (SKILL_KIND.get(name) == HARD and 0 <= b - a <= NEAR
+                        and "\n" not in text[a:b])
+            if not any(near(*t) for t in taken_spans):
+                continue
         if looks_technical(tok):
             key = tok.lower()
             found.setdefault(key, {"term": tok, "count": 0})
@@ -216,7 +307,20 @@ def importance(freq):
     return 1 + 0.5 * min(freq - 1, 2)
 
 
-def score_bucket(posting_counts, resume_counts, matcher, kind):
+def label_for(name, surfaces):
+    """Show the skill the way the posting writes it ("Continuous integration", "CSS3")."""
+    forms = (surfaces or {}).get(name)
+    if not forms:
+        return name
+    best = max(forms.items(), key=lambda kv: (kv[1], len(kv[0])))[0]
+    if best.lower() == name.lower() or best.lower().rstrip("s") == name.lower().rstrip("s"):
+        return name
+    if best.islower():
+        best = best[0].upper() + best[1:]
+    return best
+
+
+def score_bucket(posting_counts, resume_counts, matcher, kind, surfaces=None):
     rows = []
     resume_implies = {}
     for r in resume_counts:
@@ -246,7 +350,7 @@ def score_bucket(posting_counts, resume_counts, matcher, kind):
             credit, status, via = 0.0, "missing", ""
         total_w += w
         got_w += w * credit
-        rows.append({"skill": name, "posting": pc, "resume": rc, "status": status, "via": via, "weight": w})
+        rows.append({"skill": name, "label": label_for(name, surfaces), "posting": pc, "resume": rc, "status": status, "via": via, "weight": w})
     pct = 100.0 * got_w / total_w if total_w else 100.0
     rows.sort(key=lambda r: (-r["weight"], -r["posting"], r["skill"].lower()))
     return pct, rows, total_w, got_w
@@ -279,16 +383,19 @@ def basics(resume, posting_title):
     return 100.0 * got / total, checks
 
 
-def analyse(resume, posting, title=None, matcher=None):
+def analyse(resume, posting, title=None, matcher=None, company=None):
     matcher = matcher or Matcher(SKILLS)
-    p_counts, p_spans = matcher.find(posting)
+    full_posting = posting
+    posting, set_aside = strip_boilerplate(normalize(posting))
+    surfaces = {}
+    p_counts, p_spans = matcher.find(posting, surfaces)
     r_counts, _ = matcher.find(resume)
 
-    hard_pct, hard_rows, hw, hg = score_bucket(p_counts, r_counts, matcher, HARD)
-    soft_pct, soft_rows, _, _ = score_bucket(p_counts, r_counts, matcher, SOFT)
+    hard_pct, hard_rows, hw, hg = score_bucket(p_counts, r_counts, matcher, HARD, surfaces)
+    soft_pct, soft_rows, _, _ = score_bucket(p_counts, r_counts, matcher, SOFT, surfaces)
 
     extras = []
-    for key, info in other_terms(posting, p_spans).items():
+    for key, info in other_terms(posting, p_spans, company).items():
         rc = count_term(resume, info["term"])
         w = OTHER_TERM_WEIGHT
         hw += w
@@ -297,7 +404,7 @@ def analyse(resume, posting, title=None, matcher=None):
                        "status": "match" if rc else "missing"})
     hard_all_pct = 100.0 * hg / hw if hw else 100.0
 
-    ptitle = guess_title(posting, title)
+    ptitle = guess_title(full_posting, title)
     basics_pct, basic_checks = basics(resume, ptitle)
     overall = WEIGHT_HARD * hard_all_pct + WEIGHT_SOFT * soft_pct + WEIGHT_BASICS * basics_pct
     return {
@@ -306,14 +413,15 @@ def analyse(resume, posting, title=None, matcher=None):
         "hard_rows": hard_rows, "soft_rows": soft_rows, "other_terms": extras,
         "basics_checks": [{"check": c, "ok": ok} for c, _, ok in basic_checks],
         "title": ptitle,
+        "set_aside": set_aside,
     }
 
 
 # ---------------- Report ----------------
-def table(rows, label_key="skill"):
+def table(rows, label_key="label"):
     out = []
     for r in rows:
-        name = r[label_key]
+        name = r.get(label_key) or r["skill"]
         if r["status"] == "partial":
             name += f"  (only via {r['via']})"
         out.append(f"    {name:<44} {r['posting']:>7} {r['resume']:>7}")
@@ -371,6 +479,7 @@ def main():
     ap.add_argument("resume", nargs="?", help="resume file (.txt, .docx, .pdf), a Google Doc link, or - to paste")
     ap.add_argument("posting", nargs="?", help="job posting file (.txt, .docx, .pdf), or - to paste")
     ap.add_argument("--title", help="job title to look for on the resume (default: first line of the posting)")
+    ap.add_argument("--company", help="company name, so its name and short forms aren't taken as keywords")
     ap.add_argument("--missing-only", action="store_true", help="hide matched skills")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
     a = ap.parse_args()
@@ -379,7 +488,7 @@ def main():
     posting = read_input(a.posting, "JOB POSTING")
     if not resume.strip() or not posting.strip():
         sys.exit("The resume or the posting is empty.")
-    res = analyse(resume, posting, a.title)
+    res = analyse(resume, posting, a.title, company=a.company)
     if a.json:
         print(json.dumps(res, indent=2))
     else:
