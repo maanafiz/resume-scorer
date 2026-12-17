@@ -506,8 +506,9 @@ export function guessTitle(posting: string, title?: string): string {
     if (HEADER_LINE.test(raw.replace(/:+$/, ""))) continue;
     let line = raw.split(/\s[|@]\s|\s+at\s+/)[0].trim();
     // "Software Engineer II - Emburse": keep the part with the role word.
+    // A one-word left part ("Specialist - IT Apps Dev") is not a whole title, so keep the line.
     const [left, ...rest] = line.split(/\s+-\s+/);
-    if (rest.length && ROLE_ANY.test(left)) line = left.trim();
+    if (rest.length && ROLE_ANY.test(left) && left.trim().split(/\s+/).length >= 2) line = left.trim();
     const words = line.split(/\s+/);
     const plain = words.filter((w) => /^[a-z]/.test(w) && !/^(?:of|and|to|for|in|the|or|with)$/.test(w));
     if (line.length <= 80 && words.length <= 10 && !plain.length && !/[.!?]$/.test(line) && ROLE_ANY.test(line)) return line;
