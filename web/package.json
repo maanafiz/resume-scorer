@@ -5,8 +5,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "skills": "python3 scripts/export_skills.py",
-    "compare": "npx -y tsx scripts/compare.ts"
+    "scan": "npx -y tsx scripts/scan.ts",
+    "calibrate": "npx -y tsx scripts/calibrate.ts",
+    "keywords-review": "npx -y tsx scripts/keywords-review.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",

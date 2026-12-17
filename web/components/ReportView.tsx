@@ -248,6 +248,8 @@ function SkillSection({
                         <StatusDot status={row.status} />
                         <span>
                           {row.label}
+                          {row.need ? <span className={`tag ${row.need}`}>{row.need === "required" ? "Required" : "Preferred"}</span> : null}
+                          {row.added ? <span className="tag added" title="Counted from your keyword list">Added</span> : null}
                           {row.status === "partial" && row.via ? <div className="via">Related: {row.via}</div> : null}
                         </span>
                       </span>

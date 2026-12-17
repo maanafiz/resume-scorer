@@ -11,7 +11,7 @@ function pageKind(w: number, h: number): "letter" | "a4" | "other" {
 }
 
 function xmlText(xml: string): string {
-  // Same steps as read_docx in scorer.py.
+  // Turns paragraph ends into new lines and drops the tags.
   let t = xml.replace(/<\/w:p>/g, "\n").replace(/<w:tab\/>/g, "\t").replace(/<[^>]+>/g, "");
   for (const [a, b] of [["&amp;", "&"], ["&lt;", "<"], ["&gt;", ">"], ["&quot;", '"'], ["&apos;", "'"]])
     t = t.split(a).join(b);

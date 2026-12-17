@@ -1,6 +1,7 @@
-// Port of ../../scorer.py (matching and scoring). Keep the two in step:
-// scripts/compare.ts checks that both give the same scores.
+// The scoring engine. The website and scripts/scan.ts both call analyse(), so they always agree.
+// The skill lists live in skills.json.
 import data from "./skills.json";
+import type { KeywordList, Need } from "./keywords";
 
 export type Kind = "hard" | "soft";
 export type Status = "match" | "partial" | "missing";
@@ -14,6 +15,12 @@ export interface SkillRow {
   status: Status;
   via: string;
   weight: number;
+  /** Set when the keyword list marks it required or preferred. */
+  need?: Need;
+  /** True when it came from the keyword list and not from the built-in skill list. */
+  added?: boolean;
+  /** True when the posting doesn't use these words, so it was counted once from the list. */
+  reworded?: boolean;
 }
 export interface TermRow {
   term: string;
@@ -42,9 +49,11 @@ export interface ScoreResult {
   resumeText: string;
   /** Parts of the posting about the company, pay or benefits, left out of keyword picking. */
   setAside: [number, number][];
+  /** Each keyword in the list and the skill it was counted as. */
+  keywordMap?: Record<string, string>;
 }
 
-// Settings (retuned Dec 17 2026 against 4 Jobscan scans). Same as scorer.py.
+// Settings (retuned Dec 17 2026 against 4 Jobscan scans).
 export const WEIGHT_HARD = 0.6;
 export const WEIGHT_SOFT = 0.1;
 export const WEIGHT_BASICS = 0.3;
@@ -52,7 +61,7 @@ const IMPLIED_CREDIT = 0.0;
 const OTHER_TERM_WEIGHT = 0.5;
 const COUNT_POWER = 1.0;
 
-interface SkillDef {
+export interface SkillDef {
   name: string;
   kind: Kind;
   aliases: string[];
@@ -431,8 +440,52 @@ export function pyRound(x: number): number {
 
 let shared: Matcher | null = null;
 
-export function analyse(resume: string, posting: string, title?: string, company?: string): ScoreResult {
-  const matcher = (shared ??= new Matcher());
+/** True when the name is one of the built-in skills in skills.json. */
+export function isBuiltIn(name: string): boolean {
+  return (shared ??= new Matcher()).skills.has(name);
+}
+
+/** A one-word acronym (ETL, SOX) is matched in capitals only, so "sox" in a word list won't count. */
+function customAlias(s: string): string {
+  return /^[A-Z0-9]{2,5}$/.test(s) && /[A-Z]/.test(s) ? `cs:${s}` : s;
+}
+
+/** Ties each keyword in the list to a built-in skill, or makes a new skill for it. */
+function resolveList(list: KeywordList, base: Matcher) {
+  const custom: SkillDef[] = [];
+  const need = new Map<string, Need>();
+  const map: Record<string, string> = {};
+  const lower = new Map([...base.skills.keys()].map((n) => [n.toLowerCase(), n]));
+  for (const it of list.items) {
+    let known: string | null = null;
+    for (const sp of it.spellings) {
+      const t = normalize(sp).trim();
+      known = lower.get(t.toLowerCase()) ?? null;
+      if (!known) {
+        const { spans } = base.find(t);
+        if (spans.length === 1 && spans[0].start === 0 && spans[0].end === t.length) known = spans[0].name;
+      }
+      if (known) break;
+    }
+    let name = known;
+    if (!name) {
+      const t = normalize(it.term).trim();
+      name = custom.find((c) => c.name.toLowerCase() === t.toLowerCase())?.name ?? null;
+      if (!name) {
+        name = t;
+        custom.push({ name, kind: it.kind, aliases: it.spellings.map((x) => customAlias(normalize(x).trim())), implies: [] });
+      }
+    }
+    if (!need.has(name) || it.need === "required") need.set(name, it.need);
+    map[it.term] = name;
+  }
+  return { custom, need, map, customNames: new Set(custom.map((c) => c.name)) };
+}
+
+export function analyse(resume: string, posting: string, title?: string, company?: string, keywords?: KeywordList): ScoreResult {
+  const base = (shared ??= new Matcher());
+  const list = keywords && keywords.items.length ? resolveList(keywords, base) : null;
+  const matcher = list && list.custom.length ? new Matcher([...SKILLS, ...list.custom]) : base;
   const fullPosting = posting;
   const cleaned = stripBoilerplate(normalize(posting));
   posting = cleaned.text;
@@ -440,8 +493,19 @@ export function analyse(resume: string, posting: string, title?: string, company
   const p = matcher.find(posting, surfaces);
   const r = matcher.find(resume);
 
+  // A keyword from the list counts once even where the posting words it differently.
+  const forced = new Set<string>();
+  if (list) for (const name of list.need.keys()) if (!p.counts.has(name)) { p.counts.set(name, 1); forced.add(name); }
+
   const hard = scoreBucket(p.counts, r.counts, matcher, "hard", surfaces);
   const soft = scoreBucket(p.counts, r.counts, matcher, "soft", surfaces);
+  if (list)
+    for (const row of [...hard.rows, ...soft.rows]) {
+      const n = list.need.get(row.skill);
+      if (n) row.need = n;
+      if (forced.has(row.skill) || list.customNames.has(row.skill)) row.added = true;
+      if (forced.has(row.skill)) row.reworded = true;
+    }
 
   let hw = hard.totalW;
   let hg = hard.gotW;
@@ -454,7 +518,7 @@ export function analyse(resume: string, posting: string, title?: string, company
   }
   const hardAll = hw ? (100 * hg) / hw : 100;
 
-  const ptitle = guessTitle(fullPosting, title);
+  const ptitle = guessTitle(fullPosting, title || keywords?.title);
   const b = basics(resume, ptitle);
   const overall = WEIGHT_HARD * hardAll + WEIGHT_SOFT * soft.pct + WEIGHT_BASICS * b.pct;
   return {
@@ -472,5 +536,6 @@ export function analyse(resume: string, posting: string, title?: string, company
     postingText: normalize(fullPosting),
     resumeText: normalize(resume),
     setAside: cleaned.ranges,
+    keywordMap: list?.map,
   };
 }

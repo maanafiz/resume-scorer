@@ -100,6 +100,104 @@ function item(status: CheckItem["status"], text: string): CheckItem {
   return { status, text };
 }
 
+/** The part above the first experience heading: name, headline and summary. */
+function topPart(text: string): string {
+  const ls = text.split("\n");
+  const rx = new RegExp(`^(?:[A-Za-z&/ ]{0,25}\\s)?(?:${EXP_WORDS.join("|")})\\b[A-Za-z &/]{0,25}:?$`, "i");
+  const i = ls.findIndex((l) => l.trim().length <= 40 && rx.test(l.trim()));
+  return (i > 0 ? ls.slice(0, i) : ls.slice(0, 15)).join("\n");
+}
+
+const flat = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+function titleItem(text: string, title: string): CheckItem {
+  const t = flat(title);
+  if (!t) return item("info", "No job title was given, so this wasn't checked.");
+  if (flat(topPart(text)).includes(t)) return item("ok", `"${title}" is in your headline or summary.`);
+  if (flat(text).includes(t)) return item("warn", `"${title}" is on your resume, but not in your headline or summary. Put it at the top if it fits.`);
+  return item("fail", `"${title}" isn't on your resume. If it fits your background, use it in your headline or summary.`);
+}
+
+/** Flags dates written in more than one way, such as "Jan 2021" next to "March 2022" or "03/2023". */
+function dateStyleItems(text: string): CheckItem[] {
+  const styles = new Map<string, string>();
+  const note = (k: string, ex: string) => {
+    if (!styles.has(k)) styles.set(k, ex);
+  };
+  for (const m of text.matchAll(new RegExp(`\\b(${MONTH})\\s+(\\d{4})\\b`, "gi"))) {
+    const w = m[1].replace(".", "").toLowerCase();
+    if (w === "may") continue;
+    note(w.length <= 4 && !["june", "july"].includes(w) ? "short month" : "full month", m[0]);
+  }
+  for (const m of text.matchAll(/(?<![\d/])(\d{1,2})\s*\/\s*(\d{4})\b/g)) if (+m[1] >= 1 && +m[1] <= 12) note("number", m[0]);
+  const ends = new Set([...text.matchAll(/[-–—]\s*(present|current|now|today)\b/gi)].map((m) => m[1].toLowerCase()));
+  const out: CheckItem[] = [];
+  if (styles.size > 1)
+    out.push(item("warn", `Dates are written ${styles.size} ways (${[...styles.values()].map((v) => `"${v}"`).join(", ")}). Pick one style, such as "Mar 2021", for every date.`));
+  else if (styles.size === 1) out.push(item("ok", "Every date is written the same way."));
+  if (ends.size > 1) out.push(item("warn", `Current roles end with different words (${[...ends].join(", ")}). Use one, such as "Present".`));
+  return out;
+}
+
+const sample = (c = "") => (c.length === 1 ? `U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}` : `"${c}"`);
+
+/** What an applicant tracking system gets when it pulls plain text out of the file. */
+export function readTest(resume: ResumeFile): CheckGroup | null {
+  if (resume.kind !== "pdf" && resume.kind !== "docx") return null;
+  const text = normalize(resume.text);
+  const ls = lines(text).filter(Boolean);
+  const items: CheckItem[] = [];
+
+  const odd = text.match(/[\uFFFD\uE000-\uF8FF\uFB00-\uFB06]|\(cid:\d+\)/g) ?? [];
+  items.push(
+    odd.length
+      ? item("fail", `${odd.length} character${odd.length > 1 ? "s" : ""} came out garbled (such as ${sample(odd[0])}). This usually comes from special bullets, icons or fonts. Use plain bullets and a standard font.`)
+      : item("ok", "All characters came out clean."),
+  );
+
+  const spaced = text.match(/(?:^|\s)(?:[A-Za-z] ){4,}[A-Za-z](?=\s|$)/m);
+  const glued = ls.filter((l) => /[A-Za-z]{28,}/.test(l.replace(/https?:\/\/\S+|\S+@\S+/g, "")));
+  if (spaced) items.push(item("fail", `Some words came out letter by letter ("${spaced[0].trim().slice(0, 24)}"). Remove letter spacing from that text.`));
+  else if (glued.length) items.push(item("warn", `Some words ran together ("${glued[0].match(/[A-Za-z]{28,}/)![0].slice(0, 30)}"). Check the spacing in that line.`));
+  else items.push(item("ok", "Words came out with normal spacing."));
+
+  const first = ls[0] ?? "";
+  const top = ls.slice(0, 10).join("\n");
+  const looksName = /^[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,4}$/.test(first.trim());
+  items.push(looksName ? item("ok", `Your name came out first ("${first.trim()}").`) : item("warn", `The first line read is "${first.slice(0, 40)}", not your name. Keep your name as plain text at the very top.`));
+  const email = /[\w.+-]+@[\w-]+\.[\w.]+/.test(top);
+  const phone = /\+?\d[\d\s().-]{8,}\d/.test(top);
+  items.push(
+    email && phone
+      ? item("ok", "Your email and phone came out at the top.")
+      : item("warn", `Your ${!email && !phone ? "email and phone" : !email ? "email" : "phone"} didn't come out near the top. It may sit in a header, text box or column the system skips.`),
+  );
+
+  const heads: [string, string[]][] = [
+    ["Experience", EXP_WORDS],
+    ["Education", ["education"]],
+    ["Skills", ["skills", "technical skills", "core skills", "core competencies"]],
+  ];
+  const lost = heads.filter(([, w]) => !findHeading(text, w) && new RegExp(`\\b(?:${w.join("|")})\\b`, "i").test(text)).map(([n]) => n);
+  items.push(lost.length ? item("warn", `The ${lost.join(", ")} heading${lost.length > 1 ? "s" : ""} didn't come out on a line of ${lost.length > 1 ? "their" : "its"} own, so a system may not find ${lost.length > 1 ? "those sections" : "that section"}.`) : item("ok", "Section headings came out on lines of their own."));
+
+  const split = text.match(new RegExp(`\\b${MONTH}\\s*\\n\\s*\\d{4}\\b`, "i"));
+  const ranges = [...text.matchAll(RANGE)].length;
+  items.push(
+    split
+      ? item("warn", `A date was split across two lines ("${split[0].replace(/\s+/g, " ")}"). Keep each date on one line.`)
+      : ranges
+        ? item("ok", `${ranges} date range${ranges > 1 ? "s" : ""} came out whole.`)
+        : item("fail", "No date ranges came out. Dates in a table, text box or header may be lost."),
+  );
+
+  return {
+    name: "ATS read test",
+    about: "The text a tracking system pulls out of your file, checked for what often goes wrong.",
+    items,
+  };
+}
+
 export function searchability(resume: ResumeFile, title: string, posting: string): CheckGroup[] {
   const text = normalize(resume.text);
   const head = lines(text).slice(0, 8).join("\n");
@@ -134,18 +232,10 @@ export function searchability(resume: ResumeFile, title: string, posting: string
     ],
   });
 
-  const t = title.toLowerCase().replace(/\s+/g, " ").trim();
-  const titleHit = t && text.toLowerCase().replace(/\s+/g, " ").includes(t);
   groups.push({
     name: "Job title match",
-    about: "Recruiters often search by the exact job title.",
-    items: [
-      !t
-        ? item("info", "No job title was given, so this wasn't checked.")
-        : titleHit
-          ? item("ok", `The title "${title}" appears on your resume.`)
-          : item("fail", `"${title}" isn't on your resume. If it fits your background, use it in your headline or summary.`),
-    ],
+    about: "Recruiters often search by the exact job title, and the top of the resume is read first.",
+    items: [titleItem(text, title)],
   });
 
   const expText = section(text, EXP_WORDS, STOP_WORDS) || text;
@@ -154,13 +244,14 @@ export function searchability(resume: ResumeFile, title: string, posting: string
   const yearOnly = ranges.filter((m) => !monthRx.test(m[1].trim()));
   groups.push({
     name: "Date formatting",
-    about: "Clear start and end dates let a system work out how long you held each role.",
+    about: "Clear start and end dates, written one way, let a system work out how long you held each role.",
     items: [
       ranges.length === 0
         ? item("fail", "No date ranges were found in your experience. Use a format like \"March 2021 – Present\" or \"03/2021 – 05/2024\".")
         : yearOnly.length
           ? item("warn", `${yearOnly.length} of ${ranges.length} date ranges give only the year. Add the month so each role's length is clear.`)
           : item("ok", ranges.length === 1 ? "Your date range uses month and year." : ranges.length === 2 ? "Both date ranges in your experience use month and year." : `All ${ranges.length} date ranges in your experience use month and year.`),
+      ...dateStyleItems(text),
     ],
   });
 
@@ -292,6 +383,8 @@ function fontItems(fonts: string[]): CheckItem[] {
 
 export function formatting(resume: ResumeFile): CheckGroup[] {
   const groups: CheckGroup[] = [];
+  const rt = readTest(resume);
+  if (rt) groups.push(rt);
   if (resume.docx) {
     const d = resume.docx;
     const fi = fontItems(d.fonts);

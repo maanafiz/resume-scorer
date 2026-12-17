@@ -308,3 +308,13 @@ table.skills tr.missing td:first-child { color: var(--ink); }
   .user .email { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Keyword list */
+textarea.area.kw { height: 150px; margin-top: 12px; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.kw-open { margin-top: 10px; padding-left: 0; color: var(--accent); }
+.tag {
+  display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px;
+  font-size: 11px; font-weight: 600; border: 1px solid var(--line); color: var(--ink-3);
+}
+.tag.required { color: var(--ink); border-color: var(--ink-3); }
+.tag.added { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }

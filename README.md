@@ -1,57 +1,74 @@
 # Resume scorer
 
-Scores a resume against a job posting, the way Jobscan does: an overall match %, then hard skills and soft skills, each with what matched and what is missing, and how often each term shows up in the posting and in the resume.
+Scores a resume against a job posting, the way Jobscan does: an overall match %, hard and soft skills with what matched and what is missing, and checks on how an applicant tracking system reads the file.
 
-It runs on your own computer with plain Python 3. Nothing is sent anywhere, and it needs no account.
+There is one scoring engine, in `web/lib`. The website and the command line both call it, so they always give the same result.
 
+- **Website:** https://resume-scorer-mocha.vercel.app (sign in with Google). The resume is read in the browser and never uploaded.
+- **Command line:** `web/scripts/scan.ts`, below.
 
-## Web app
+## Command line
 
-The `web/` folder has a web version with the full report: skills tables, searchability, recruiter tips, formatting checks and highlighted text. It uses the same scoring as `scorer.py`. See [web/README.md](web/README.md).
-
-## Run it
-
-1. Install Python 3 if you don't have it (python.org). On a Mac it is usually there already.
-2. Put this `resume-scorer` folder anywhere, for example in Downloads.
-3. Open a terminal in that folder (Mac: Terminal, then type `cd ` and drag the folder in; Windows: open the folder, type `cmd` in the address bar).
-4. Save the job posting as a text file, for example `posting.txt`.
-5. Run:
+Needs Node.js 20 or later.
 
 ```
-python3 scorer.py my-resume.docx posting.txt
+cd web
+npm install
+npm run scan -- resume.pdf posting.txt --keywords keywords.txt --company "Emburse"
 ```
 
-On Windows, type `python` instead of `python3`.
+Options:
 
-## Ways to give it the resume and posting
+- `--keywords FILE` adds a keyword list for this posting (format below).
+- `--title "Senior Software Developer"` sets the job title to look for. Without it, the list's `Title:` line is used, then the posting's first line.
+- `--company "Name"` keeps the company's name and short forms out of the keywords.
+- `--save-keywords added-keywords.csv` adds each keyword in the list to a CSV file for review later.
+- `--missing-only` shows only what is missing or needs a fix.
+- `--json` prints the full report.
 
-- **A .txt or .docx file:** pass the file name, as above.
-- **A Google Doc:** in Google Docs, choose File > Download > Microsoft Word (.docx) or Plain text (.txt), then pass that file.
-- **A PDF:** run `python3 -m pip install pypdf` once, then pass the .pdf file.
-- **Paste instead:** run `python3 scorer.py` with nothing after it. Paste the resume, type `END` on its own line, then paste the posting and type `END` again.
+## Keyword list
 
-## Useful options
+An optional list of the posting's keywords, written by reading the posting. Paste it in the website's "Add a keyword list" box, or pass it with `--keywords`.
 
-- `--title "Senior Software Developer"` sets the job title to look for on your resume. Without it, the first line of the posting is used.
-- `--company "Electronic Arts (EA)"` keeps the company's name and short forms out of the keywords.
-- `--missing-only` hides what already matched.
-- `--json` prints the result for other tools.
+```
+Title: Senior Software Developer
+Required hard: C#, ASP.NET Core, SQL Server, Azure DevOps | ADO
+Preferred hard: Kubernetes
+Required soft: communication
+Preferred soft: mentoring
+```
+
+- `|` gives other spellings of one keyword.
+- A keyword that is already a built-in skill uses that skill's spellings. A new one is matched as written, with plurals.
+- A keyword the posting words differently is still counted once, so it shows as missing until the resume names it.
+- The score formula doesn't change. Each listed skill shows a Required or Preferred tag, and an Added tag when it came from the list.
+
+To see which listed keywords aren't built-in skills yet, most used first:
+
+```
+npm run keywords-review -- added-keywords.csv
+```
 
 ## How the score works
 
-- **Hard skills (60%):** technical skills, tools and methods. A skill named more often in the posting counts more, and you get less credit if the resume names it fewer times than the posting does.
+- **Hard skills (60%):** tools, languages and methods. A skill named more often in the posting counts more, and you get less credit if the resume names it fewer times.
 - **Soft skills (10%):** communication, leadership, collaboration and similar.
 - **Basics (30%):** job title on the resume, email, phone, and Experience, Education and Skills sections.
 
-Sections about the company, pay or benefits ("About Electronic Arts", "Pay ranges") are left out when picking keywords, until a heading about the job comes back. Each skill is shown the way the posting writes it.
+Sections about the company, pay or benefits are left out when picking keywords. Spellings of one skill count together (".NET Core" and "ASP.NET Core"). A skill the resume only shows indirectly is listed but not counted, because Jobscan wants the exact words.
 
-Words mean the same thing across spellings, so ".NET Core" and "ASP.NET Core", or "SQL Server" and "MSSQL", count as one skill. A skill your resume only shows indirectly (Redis, when the posting asks for "caching") is listed but not counted, because Jobscan wants the exact words.
+The skill lists live in `web/lib/skills.json`. To add a skill, copy an entry and change its name and spellings.
 
-The skill lists live in `skills.py`. To add a skill, copy a line there and change the name and spellings.
+## Checks beyond the score
+
+- **Job title:** whether the exact title is in the headline or summary.
+- **ATS read test:** for a PDF or Word file, whether the text comes out clean: no garbled characters or letter-spaced words, name first, email and phone at the top, headings on their own lines, dates in one piece.
+- **Dates:** month and year on every role, and one date style throughout.
+- Contact details, sections, education, years of experience, measurable results, overused phrases, word count, fonts and page setup.
 
 ## How close it is to Jobscan
 
-Tested on four Jobscan scans from December 2026, using the resume versions that were scanned (retuned Dec 17 after the keyword fixes):
+Tested on four Jobscan scans from December 2026:
 
 | Job | This tool | Jobscan |
 |---|---|---|
@@ -60,6 +77,6 @@ Tested on four Jobscan scans from December 2026, using the resume versions that 
 | Geotab | 57% | 57% |
 | Phreesia | 63% | 64% |
 
-On average it lands within about 2 points. All four scored in the 55 to 65 range, so it is less sure on low matches. Four scans is a small test, so expect it to be off by more on some postings. To re-check with new scans, add them to the `calibration` folder and run `python3 calibrate.py`.
+It lands within about 2 points on average, all in the 55 to 65 range, so it is less sure on low matches. To re-check with new scans: `npm run calibrate -- FOLDER`, where the folder holds `postings/<name>.txt`, `resumes/<name>.txt` and `jobscan.txt` (one line per job: name score).
 
 Only add a missing skill to your resume if it is true for you.

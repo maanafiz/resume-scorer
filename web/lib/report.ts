@@ -1,6 +1,7 @@
 import { analyse, type ScoreResult } from "./scorer";
 import { formatting, issueCount, recruiterTips, searchability } from "./checks";
 import type { CheckGroup, ResumeFile } from "./types";
+import { parseKeywords } from "./keywords";
 
 export interface Scan {
   id: string;
@@ -10,6 +11,8 @@ export interface Scan {
   posting: string;
   resume: ResumeFile;
   score: number;
+  /** The keyword list pasted for this posting, if any. */
+  keywords?: string;
 }
 
 export interface Report {
@@ -20,8 +23,9 @@ export interface Report {
   issues: { searchability: number; tips: number; formatting: number };
 }
 
-export function buildReport(scan: Pick<Scan, "resume" | "posting" | "title"> & { company?: string }): Report {
-  const result = analyse(scan.resume.text, scan.posting, scan.title || undefined, scan.company || undefined);
+export function buildReport(scan: Pick<Scan, "resume" | "posting" | "title"> & { company?: string; keywords?: string }): Report {
+  const list = scan.keywords?.trim() ? parseKeywords(scan.keywords) : undefined;
+  const result = analyse(scan.resume.text, scan.posting, scan.title || undefined, scan.company || undefined, list);
   const s = searchability(scan.resume, result.title, scan.posting);
   const t = recruiterTips(scan.resume.text, scan.posting, result.title);
   const f = formatting(scan.resume);

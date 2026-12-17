@@ -18,6 +18,8 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
   const [posting, setPosting] = useState("");
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
+  const [keywords, setKeywords] = useState("");
+  const [showKw, setShowKw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
@@ -55,6 +57,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
       posting,
       resume,
       score: 0,
+      keywords: keywords.trim() || undefined,
     };
     scan.score = buildReport(scan).result.overall;
     const next = [scan, ...scans.filter((s) => s.id !== scan.id)];
@@ -68,6 +71,8 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
     setPosting(scan.posting);
     setTitle(scan.title);
     setCompany(scan.company);
+    setKeywords(scan.keywords ?? "");
+    setShowKw(Boolean(scan.keywords));
     if (scan.resume.kind === "paste") {
       setMode("paste");
       setPasted(scan.resume.text);
@@ -83,6 +88,8 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
     setPosting("");
     setTitle("");
     setCompany("");
+    setKeywords("");
+    setShowKw(false);
   }
 
   function remove(id: string) {
@@ -193,6 +200,17 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
             <input className="text" placeholder="Job title (optional)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Job title" />
             <input className="text" placeholder="Company (optional)" value={company} onChange={(e) => setCompany(e.target.value)} aria-label="Company" />
           </div>
+          {showKw ? (
+            <textarea
+              className="area kw"
+              placeholder={"Keyword list (optional)\nTitle: Senior Software Developer\nRequired hard: C#, ASP.NET Core, SQL Server\nPreferred hard: Kubernetes\nRequired soft: communication"}
+              value={keywords}
+              onChange={(e) => setKeywords(e.target.value)}
+              aria-label="Keyword list"
+            />
+          ) : (
+            <button className="btn ghost small kw-open" type="button" onClick={() => setShowKw(true)}>+ Add a keyword list</button>
+          )}
         </section>
       </div>
 
