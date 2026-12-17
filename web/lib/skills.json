@@ -1925,9 +1925,19 @@
     "data engineering",
     "data pipelines",
     "data pipeline",
+    "data processing"
+   ],
+   "implies": []
+  },
+  {
+   "name": "ETL",
+   "kind": "hard",
+   "aliases": [
     "etl",
-    "data processing",
-    "elt"
+    "elt",
+    "extract, transform, load",
+    "extract, transform and load",
+    "extract transform load"
    ],
    "implies": []
   },

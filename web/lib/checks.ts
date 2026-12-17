@@ -108,7 +108,14 @@ function topPart(text: string): string {
   return (i > 0 ? ls.slice(0, i) : ls.slice(0, 15)).join("\n");
 }
 
-const flat = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+/** Lower case, one space, and any dash or slash with even spacing, so "Developer – II" matches "Developer-II". */
+const flat = (s: string) =>
+  normalize(s)
+    .replace(/\u2212/g, "-")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*([-/])\s*/g, " $1 ")
+    .trim();
 
 function titleItem(text: string, title: string): CheckItem {
   const t = flat(title);
