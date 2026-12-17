@@ -2,7 +2,7 @@
 // These explain the resume; only the job title and section checks feed the score
 // (through `basics` in scorer.ts), so the calibration against Jobscan stays as it was.
 import type { CheckGroup, CheckItem, ResumeFile } from "./types";
-import { normalize } from "./scorer";
+import { hasTitle, normalize, titleKey } from "./scorer";
 
 const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
 const MONTH_DATE = `(?:${MONTH}\\s+\\d{4}|\\d{1,2}\\s*/\\s*\\d{4})`;
@@ -108,20 +108,10 @@ function topPart(text: string): string {
   return (i > 0 ? ls.slice(0, i) : ls.slice(0, 15)).join("\n");
 }
 
-/** Lower case, one space, and any dash or slash with even spacing, so "Developer – II" matches "Developer-II". */
-const flat = (s: string) =>
-  normalize(s)
-    .replace(/\u2212/g, "-")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .replace(/\s*([-/])\s*/g, " $1 ")
-    .trim();
-
 function titleItem(text: string, title: string): CheckItem {
-  const t = flat(title);
-  if (!t) return item("info", "No job title was given, so this wasn't checked.");
-  if (flat(topPart(text)).includes(t)) return item("ok", `"${title}" is in your headline or summary.`);
-  if (flat(text).includes(t)) return item("warn", `"${title}" is on your resume, but not in your headline or summary. Put it at the top if it fits.`);
+  if (!titleKey(title)) return item("info", "No job title was given, so this wasn't checked.");
+  if (hasTitle(topPart(text), title)) return item("ok", `"${title}" is in your headline or summary.`);
+  if (hasTitle(text, title)) return item("warn", `"${title}" is on your resume, but not in your headline or summary. Put it at the top if it fits.`);
   return item("fail", `"${title}" isn't on your resume. If it fits your background, use it in your headline or summary.`);
 }
 

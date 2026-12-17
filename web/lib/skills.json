@@ -64,6 +64,43 @@
    "implies": []
   },
   {
+   "name": "Stored Procedures",
+   "kind": "hard",
+   "aliases": [
+    "stored procedures",
+    "stored procedure",
+    "stored procs",
+    "stored proc",
+    "sprocs"
+   ],
+   "implies": [
+    "SQL"
+   ]
+  },
+  {
+   "name": "Indexing",
+   "kind": "hard",
+   "aliases": [
+    "database indexing",
+    "indexing strategies",
+    "index tuning",
+    "indexing"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Database Triggers",
+   "kind": "hard",
+   "aliases": [
+    "database triggers",
+    "sql triggers",
+    "db triggers"
+   ],
+   "implies": [
+    "SQL"
+   ]
+  },
+  {
    "name": "Go",
    "kind": "hard",
    "aliases": [
@@ -1132,31 +1169,13 @@
     "cicd",
     "ci/cd pipelines",
     "build pipelines",
-    "deployment pipelines"
-   ],
-   "implies": [
-    "DevOps"
-   ]
-  },
-  {
-   "name": "Continuous Integration",
-   "kind": "hard",
-   "aliases": [
-    "continuous integration"
-   ],
-   "implies": [
-    "CI/CD"
-   ]
-  },
-  {
-   "name": "Continuous Delivery",
-   "kind": "hard",
-   "aliases": [
+    "deployment pipelines",
+    "continuous integration",
     "continuous delivery",
     "continuous deployment"
    ],
    "implies": [
-    "CI/CD"
+    "DevOps"
    ]
   },
   {

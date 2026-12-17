@@ -4,7 +4,7 @@
 //
 // Options:
 //   --keywords FILE        keyword list (same format as the website's box; see lib/keywords.ts)
-//   --title "Job title"    job title to look for (else the list's Title line, else the posting's first line)
+//   --title "Job title"    job title to look for (else the list's Title line, else a guess from the posting)
 //   --company "Name"       keeps the company's name out of the keywords
 //   --save-keywords CSV    adds each keyword in the list to this file, for review later
 //   --missing-only         hide what already matched
@@ -77,7 +77,7 @@ async function main() {
   }
 
   const L: string[] = [];
-  L.push(`MATCH SCORE ${r.overall}%   hard ${r.hard}%  soft ${r.soft}%  basics ${r.basics}%   title: "${r.title}"`);
+  L.push(`MATCH SCORE ${r.overall}%   hard ${r.hard}%  soft ${r.soft}%  basics ${r.basics}%   ${r.title ? `title: "${r.title}"` : "title: none found, pass --title"}`);
   const show = (name: string, rows: SkillRow[]) => {
     const list = opt["missing-only"] ? rows.filter((x) => x.status !== "match") : rows;
     const miss = rows.filter((x) => x.status !== "match").length;

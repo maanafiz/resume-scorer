@@ -153,7 +153,6 @@ export class Matcher {
     for (const h of hits) {
       if (taken.some((t) => h.start < t.end && t.start < h.end)) continue;
       taken.push(h);
-      counts.set(h.name, (counts.get(h.name) ?? 0) + 1);
       if (surfaces) {
         const w = text.slice(h.start, h.end).replace(/\s+/g, " ").trim();
         if (!surfaces.has(h.name)) surfaces.set(h.name, new Map());
@@ -162,6 +161,14 @@ export class Matcher {
         for (const k of forms.keys()) if (k.toLowerCase() === w.toLowerCase()) { key = k; break; }
         forms.set(key, (forms.get(key) ?? 0) + 1);
       }
+    }
+    // One mention per phrase: "Continuous Integration/Continuous Deployment
+    // (CI/CD)" or "Artificial intelligence (AI)" names one skill once.
+    let prev: Span | null = null;
+    for (const h of [...taken].sort((a, b) => a.start - b.start)) {
+      const joined = prev && prev.name === h.name && JOINER.test(text.slice(prev.end, h.start));
+      if (!joined) counts.set(h.name, (counts.get(h.name) ?? 0) + 1);
+      prev = h;
     }
     return { counts, spans: taken };
   }
@@ -181,6 +188,10 @@ export class Matcher {
     return out;
   }
 }
+
+// Text between two names of one skill that makes them one mention: a slash
+// or an opening bracket, as in "CI/CD" or "Artificial intelligence (AI)".
+const JOINER = /^\s*(?:\/|\()\s*$/;
 
 // ---------------- Posting clean-up ----------------
 // Headings that start text about the company, pay or benefits. Their sections
@@ -208,10 +219,63 @@ function isHeading(line: string): boolean {
 /** Fills set-aside text so positions in the posting stay the same. */
 export const BLANK = "\u2007";
 
-/** Blank out company, pay and benefits sections of a normalized posting. */
+// Wording that only appears in legal notices, hiring-process notes, company
+// introductions and benefits. A sentence with any of these is about the
+// employer, not the job, so its words are not keywords. Kept specific, so a
+// line about the work itself is never caught.
+const ABOUT_EMPLOYER = new RegExp(
+  [
+    // equal opportunity, accommodation, legal
+    "equal (?:employment )?opportunit", "\\beeo\\b", "affirmative action",
+    "(?:require|request|need)s? (?:an? )?accommodation", "accommodations? (?:is|are|will be|can be) (?:available|provided|made)", "reasonable accommodation",
+    "regardless of", "race, colou?r", "sexual orientation", "gender identity", "veteran status", "protected (?:characteristic|status|class)",
+    "background (?:check|screening|investigation)", "pre-?employment", "drug (?:and alcohol )?(?:test|screen)", "fitness for duty",
+    "legally (?:eligible|entitled|authori[sz]ed)", "eligible to work", "work authori[sz]ation", "visa sponsorship", "sponsor(?:ship)? (?:an? )?(?:employment |work )?visas?", "e-verify",
+    // hiring process and privacy
+    "hiring (?:process|decisions?|team)", "recruit(?:ment|ing) (?:process|team)", "\\bapplicants?\\b(?! tracking)", "final candidates",
+    "candidates must", "privacy (?:notice|policy|statement)", "(?:personal )?(?:data|information) (?:is|will be) (?:processed|used|collected)",
+    "how your data", "applications? (?:will be|are) (?:reviewed|considered)", "only (?:those )?(?:selected|shortlisted)",
+    // diversity and belonging statements
+    "indigenous peoples?", "authentic sel(?:f|ves)", "\\bbelonging\\b", "divers(?:e|ity) (?:cultures|backgrounds|perspectives|workforce)",
+    "inclusive (?:workplace|environment|culture)", "underrepresented",
+    // company introduction
+    "(?:completed|announced) (?:its |the )?acquisition", "for more information", "headquartered", "founded in", "fortune \\d+",
+    "publicly traded", "\\b(?:nyse|tsx|nasdaq):", "operat(?:es|ing) (?:in|across) (?:over |more than )?\\d+ countries",
+    "is (?:a|an|the) (?:leading|global|world'?s|premier|fast-growing)", "take great pride", "brightest talent", "our employees drive",
+    "great place to work", "best places to work",
+    // pay and benefits
+    "competitive (?:benefits|salary|pay|compensation|wages?)", "benefits? (?:package|plan|program)", "\\bpension\\b", "\\brrsp\\b",
+    "\\b401\\(?k", "paid time off", "\\bpto\\b", "vacation (?:days|time|policy)", "weeks? (?:of )?(?:paid )?vacation", "parental leave", "health(?:care)? (?:and|&) dental", "salary range", "pay range",
+  ].join("|"),
+  "i",
+);
+
+// Web addresses and emails: never skills, and their dots look like ".NET".
+const ADDRESS =
+  /(?:https?:\/\/|www\.)[^\s,;)]*[^\s.,;:)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|ca|org|gov|edu)(?:\/[^\s,;)]*[^\s.,;:)])?\b/gi;
+
+/** Sentence spans in a line: ends at . ! or ? followed by a space and a capital. */
+function sentences(line: string): [number, number][] {
+  const out: [number, number][] = [];
+  let start = 0;
+  for (const m of line.matchAll(/[.!?](?=\s+["'(]?[A-Z])/g)) {
+    out.push([start, m.index + 1]);
+    start = m.index + 1;
+  }
+  out.push([start, line.length]);
+  return out;
+}
+
+/** Blank out text about the employer rather than the job: sections under
+ * company, pay or benefits headings, and any sentence with legal, hiring,
+ * company or benefits wording. Web addresses and emails are blanked too.
+ * Positions stay the same, so highlights still line up. */
 export function stripBoilerplate(text: string): { text: string; ranges: [number, number][] } {
-  const out: string[] = [];
-  const ranges: [number, number][] = [];
+  const chars = text.split("");
+  const blank = new Array<boolean>(text.length).fill(false);
+  const mark = (a: number, b: number) => {
+    for (let i = a; i < b; i++) if (text[i] !== "\n") blank[i] = true;
+  };
   let skipping = false;
   let pos = 0;
   for (const raw of text.split("\n")) {
@@ -220,17 +284,21 @@ export function stripBoilerplate(text: string): { text: string; ranges: [number,
       if (BOILER_HEAD.test(line)) skipping = true;
       else if (JOB_HEAD.test(line)) skipping = false;
     }
-    if (skipping && raw) {
-      out.push(BLANK.repeat(raw.length));
-      const last = ranges[ranges.length - 1];
-      if (last && last[1] >= pos - 1) last[1] = pos + raw.length;
-      else ranges.push([pos, pos + raw.length]);
-    } else {
-      out.push(raw);
-    }
+    if (skipping && raw) mark(pos, pos + raw.length);
+    else for (const [a, b] of sentences(raw)) if (ABOUT_EMPLOYER.test(raw.slice(a, b))) mark(pos + a, pos + b);
     pos += raw.length + 1;
   }
-  return { text: out.join("\n"), ranges };
+  for (const m of text.matchAll(ADDRESS)) mark(m.index, m.index + m[0].length);
+
+  const ranges: [number, number][] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (!blank[i]) continue;
+    chars[i] = BLANK;
+    const last = ranges[ranges.length - 1];
+    if (last && last[1] >= i - 1) last[1] = i + 1;
+    else ranges.push([i, i + 1]);
+  }
+  return { text: chars.join(""), ranges };
 }
 
 const NAME_STOP = new Set(["inc", "ltd", "llc", "corp", "co", "the", "and", "of", "group"]);
@@ -396,11 +464,60 @@ function scoreBucket(p: Map<string, number>, r: Map<string, number>, matcher: Ma
   return { pct, rows, totalW, gotW };
 }
 
+/** One form for comparing titles: lower case, single spaces, and any dash or
+ * slash spaced the same, so "Developer – II" matches "Developer-II". */
+export function titleKey(s: string): string {
+  return normalize(s)
+    .replace(/\u2212/g, "-")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*([-/])\s*/g, " $1 ")
+    .trim();
+}
+
+/** True when the title appears in the text, however its dashes are spaced. */
+export function hasTitle(text: string, title: string): boolean {
+  const t = titleKey(title);
+  return Boolean(t) && titleKey(text).includes(t);
+}
+
+// Lines that sites put above a posting, which are never the job title.
+const HEADER_LINE =
+  /^(?:about (?:the|this) (?:job|role|position|opportunity)|(?:full )?job description|description|job details|details|overview|(?:position|role|job) (?:overview|summary)|summary|the (?:role|opportunity|position)|easy apply|apply(?: now)?|save|show (?:more|less)|job|position)$/i;
+// Words that end most job titles.
+const ROLE_WORD =
+  "developer|engineer|architect|analyst|specialist|manager|lead|administrator|designer|scientist|consultant|programmer|tester|coordinator|director|officer|technician|associate|intern|technologist|owner|head|strategist|advisor|representative|dba";
+const ROLE_END = new RegExp(`\\b(?:${ROLE_WORD})s?\\b(?:\\s+(?:i{1,3}|iv|v|\\d))?\\s*$`, "i");
+const ROLE_ANY = new RegExp(`\\b(?:${ROLE_WORD})s?\\b`, "i");
+const ROLE_IN_TEXT = new RegExp(
+  "\\b(?:[Aa]s (?:a|an|our)|[Ww]e(?:'re| are) (?:looking for|seeking|hiring) (?:a|an)|(?:[Ss]eeking|[Hh]iring) (?:a|an)|[Jj]oin (?:us|our team) as (?:a|an))\\s+" +
+    "((?:[A-Z.][\\w#+./&-]*|of|and|&|-)(?:\\s+(?:[A-Z.][\\w#+./&-]*|of|and|&|-|I{1,3}|IV)){0,7})",
+  "g",
+);
+
+/** The title as written above the posting, or in a phrase such as "As a Senior
+ * Software Developer, you will". Empty when neither is found: the caller then
+ * asks for it rather than check a wrong title. */
 export function guessTitle(posting: string, title?: string): string {
   if (title && title.trim()) return title.trim();
-  for (let line of normalize(posting).split(/\r\n|\r|\n|\v|\f|\x1c|\x1d|\x1e|\x85|\u2028|\u2029/)) {
-    line = line.trim();
-    if (line) return line.split(/\s[-|@,]\s/)[0].trim().slice(0, 80);
+  const text = normalize(posting);
+  const lines = text.split(/\r\n|\r|\n|\v|\f|\u2028|\u2029/).map((l) => l.trim()).filter(Boolean);
+  for (const raw of lines.slice(0, 6)) {
+    if (HEADER_LINE.test(raw.replace(/:+$/, ""))) continue;
+    let line = raw.split(/\s[|@]\s|\s+at\s+/)[0].trim();
+    // "Software Engineer II - Emburse": keep the part with the role word.
+    const [left, ...rest] = line.split(/\s+-\s+/);
+    if (rest.length && ROLE_ANY.test(left)) line = left.trim();
+    const words = line.split(/\s+/);
+    const plain = words.filter((w) => /^[a-z]/.test(w) && !/^(?:of|and|to|for|in|the|or|with)$/.test(w));
+    if (line.length <= 80 && words.length <= 10 && !plain.length && !/[.!?]$/.test(line) && ROLE_ANY.test(line)) return line;
+  }
+  for (const m of text.matchAll(ROLE_IN_TEXT)) {
+    const words = m[1].replace(/[\s,&-]+$/, "").split(/\s+/);
+    // Trim to the last role word, so "Senior Software Developer You" ends at "Developer".
+    let end = -1;
+    words.forEach((w, i) => { if (ROLE_END.test(w)) end = i; });
+    if (end >= 0 && end + 1 >= 2) return words.slice(0, end + 1).join(" ");
   }
   return "";
 }
@@ -410,8 +527,7 @@ export function basics(resume: string, postingTitle: string) {
   const low = text.toLowerCase();
   const checks: [string, number, boolean][] = [];
   if (postingTitle) {
-    const t = postingTitle.toLowerCase().replace(/\s+/g, " ").trim();
-    checks.push(["Job title on resume", 3, low.replace(/\s+/g, " ").includes(t)]);
+    checks.push(["Job title on resume", 3, hasTitle(text, postingTitle)]);
   }
   checks.push(["Email address", 1, /[\w.+-]+@[\w-]+\.[\w.]+/.test(text)]);
   checks.push(["Phone number", 1, /\+?\d[\d\s().-]{8,}\d/.test(text)]);

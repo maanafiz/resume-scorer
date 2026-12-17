@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { buildReport, tone, type Scan } from "@/lib/report";
+import { guessTitle } from "@/lib/scorer";
 import type { SkillRow, TermRow } from "@/lib/scorer";
 import type { CheckGroup, CheckStatus } from "@/lib/types";
 import ScoreRing from "./ScoreRing";
@@ -87,7 +88,7 @@ export default function ReportView({
               {others.map((h) => (
                 <button key={h.id} onClick={() => onOpen(h)} type="button" style={{ gridTemplateColumns: "1fr auto" }}>
                   <span className="c" style={{ color: "var(--ink-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {h.title || h.posting.split("\n").find((l) => l.trim())?.trim().slice(0, 40)}
+                    {h.title || guessTitle(h.posting) || h.posting.split("\n").find((l) => l.trim())?.trim().slice(0, 40)}
                   </span>
                   <span className={`c num`} style={{ fontWeight: 650, color: `var(--${tone(h.score)})` }}>{h.score}</span>
                 </button>
@@ -142,7 +143,7 @@ export default function ReportView({
                 <span><i style={{ background: "var(--good)" }} /> On your resume</span>
                 <span><i style={{ background: "var(--bad)" }} /> Missing</span>
                 <span><i style={{ background: "var(--warn)" }} /> Related skill found</span>
-                {r.setAside.length > 0 && <span><i style={{ background: "var(--ink-3)" }} /> About the company or pay, not checked</span>}
+                {r.setAside.length > 0 && <span><i style={{ background: "var(--ink-3)" }} /> Company, pay or legal text, not checked</span>}
               </div>
               <Highlight text={r.postingText} spans={r.postingSpans} rows={[...r.hardRows, ...r.softRows]} terms={r.otherTerms} side="posting" aside={r.setAside} />
             </section>

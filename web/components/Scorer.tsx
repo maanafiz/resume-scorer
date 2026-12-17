@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readResume } from "@/lib/extract";
 import { buildReport, loadScans, saveScans, tone, type Scan } from "@/lib/report";
+import { guessTitle } from "@/lib/scorer";
 import type { ResumeFile } from "@/lib/types";
 import ReportView from "./ReportView";
 
@@ -17,6 +18,8 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
   const [pasted, setPasted] = useState("");
   const [posting, setPosting] = useState("");
   const [title, setTitle] = useState("");
+  // True once the person types a title, so a later paste doesn't replace it.
+  const [titleTyped, setTitleTyped] = useState(false);
   const [company, setCompany] = useState("");
   const [keywords, setKeywords] = useState("");
   const [showKw, setShowKw] = useState(false);
@@ -29,7 +32,19 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
 
   const resume: ResumeFile | null =
     mode === "file" ? file : pasted.trim() ? { name: "Pasted text", kind: "paste", text: pasted } : null;
-  const ready = Boolean(resume?.text.trim() && posting.trim().length > 40);
+  const ready = Boolean(resume?.text.trim() && posting.trim().length > 40 && title.trim());
+  const guessed = !titleTyped && Boolean(title);
+
+  function onKeywords(v: string) {
+    setKeywords(v);
+    const t = v.match(/^\s*title\s*:\s*(.+)$/im)?.[1].trim();
+    if (t && !titleTyped) setTitle(t);
+  }
+
+  function onPosting(v: string) {
+    setPosting(v);
+    if (!titleTyped) setTitle(guessTitle(v));
+  }
 
   const onFile = useCallback(async (f: File | undefined) => {
     if (!f) return;
@@ -69,7 +84,8 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
 
   function edit(scan: Scan) {
     setPosting(scan.posting);
-    setTitle(scan.title);
+    setTitle(scan.title || guessTitle(scan.posting));
+    setTitleTyped(Boolean(scan.title));
     setCompany(scan.company);
     setKeywords(scan.keywords ?? "");
     setShowKw(Boolean(scan.keywords));
@@ -87,6 +103,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
     setCurrent(null);
     setPosting("");
     setTitle("");
+    setTitleTyped(false);
     setCompany("");
     setKeywords("");
     setShowKw(false);
@@ -193,19 +210,38 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
             style={{ height: 286 }}
             placeholder="Paste the full job description"
             value={posting}
-            onChange={(e) => setPosting(e.target.value)}
+            onChange={(e) => onPosting(e.target.value)}
             aria-label="Job posting"
           />
           <div className="row2">
-            <input className="text" placeholder="Job title (optional)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Job title" />
+            <input
+              className="text"
+              placeholder="Job title (needed)"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setTitleTyped(true);
+              }}
+              aria-label="Job title"
+              required
+            />
             <input className="text" placeholder="Company (optional)" value={company} onChange={(e) => setCompany(e.target.value)} aria-label="Company" />
           </div>
+          {posting.trim().length > 40 && (
+            <p className="muted" style={{ fontSize: 12.5, margin: "6px 2px 0" }}>
+              {!title.trim()
+                ? "Type the job title. The title check looks for it on your resume."
+                : guessed
+                  ? "Title read from the posting. Check it before you scan."
+                  : ""}
+            </p>
+          )}
           {showKw ? (
             <textarea
               className="area kw"
               placeholder={"Keyword list (optional)\nTitle: Senior Software Developer\nRequired hard: C#, ASP.NET Core, SQL Server\nPreferred hard: Kubernetes\nRequired soft: communication"}
               value={keywords}
-              onChange={(e) => setKeywords(e.target.value)}
+              onChange={(e) => onKeywords(e.target.value)}
               aria-label="Keyword list"
             />
           ) : (
@@ -240,7 +276,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
 }
 
 function HistoryItem({ scan, onOpen, onRemove }: { scan: Scan; onOpen: () => void; onRemove: () => void }) {
-  const label = useMemo(() => scan.title || buildTitle(scan.posting), [scan]);
+  const label = useMemo(() => scan.title || guessTitle(scan.posting) || buildTitle(scan.posting), [scan]);
   return (
     <div style={{ position: "relative" }}>
       <button className="hist-item" style={{ width: "100%", paddingRight: 38 }} onClick={onOpen} type="button">
