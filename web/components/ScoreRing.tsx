@@ -8,7 +8,7 @@ export default function ScoreRing({ value }: { value: number }) {
     let raf = 0;
     const start = performance.now();
     const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / 900);
+      const k = Math.max(0, Math.min(1, (t - start) / 900));
       setShown(Math.round(value * (1 - Math.pow(1 - k, 3))));
       if (k < 1) raf = requestAnimationFrame(tick);
     };

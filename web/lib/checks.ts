@@ -160,7 +160,7 @@ export function searchability(resume: ResumeFile, title: string, posting: string
         ? item("fail", "No date ranges were found in your experience. Use a format like \"March 2021 – Present\" or \"03/2021 – 05/2024\".")
         : yearOnly.length
           ? item("warn", `${yearOnly.length} of ${ranges.length} date ranges give only the year. Add the month so each role's length is clear.`)
-          : item("ok", `All ${ranges.length} date ranges in your experience use month and year.`),
+          : item("ok", ranges.length === 1 ? "Your date range uses month and year." : ranges.length === 2 ? "Both date ranges in your experience use month and year." : `All ${ranges.length} date ranges in your experience use month and year.`),
     ],
   });
 
@@ -237,7 +237,7 @@ export function recruiterTips(resumeText: string, posting: string, title: string
       n >= 5
         ? item("ok", `${n} lines show measurable results.`)
         : n > 0
-          ? item("warn", `Only ${n} line${n === 1 ? "" : "s"} show measurable results. Aim for at least 5, such as users, money saved or time cut.`)
+          ? item("warn", `Only ${n === 1 ? "1 line shows" : `${n} lines show`} measurable results. Aim for at least 5, such as users, money saved or time cut.`)
           : item("fail", "No measurable results were found. Add numbers such as users, money saved or time cut."),
     ],
   });
