@@ -5,7 +5,6 @@ import { buildReport, tone, type Scan } from "@/lib/report";
 import { guessTitle } from "@/lib/scorer";
 import type { SkillRow, TermRow } from "@/lib/scorer";
 import type { CheckGroup, CheckStatus } from "@/lib/types";
-import type { Report } from "@/lib/report";
 import ScoreRing from "./ScoreRing";
 import Highlight from "./Highlight";
 
@@ -118,8 +117,14 @@ export default function ReportView({
 
           {tab === "report" && (
             <div className="rise">
-              <NextSteps rep={rep} keywordList={Boolean(scan.keywords)} onCopy={flash} />
-              <SkillSection id="hard" title="Hard skills" rows={r.hardRows} extra={r.otherTerms} onCopy={flash} />
+              <SkillSection
+                id="hard"
+                title="Hard skills"
+                rows={r.hardRows}
+                extra={r.otherTerms}
+                note={scan.keywords ? undefined : "Only common skills were checked. Add a keyword list to check every skill in this posting."}
+                onCopy={flash}
+              />
               <SkillSection id="soft" title="Soft skills" rows={r.softRows} onCopy={flash} />
               <ChecksSection id="search" title="Searchability" groups={rep.searchability} />
               <ChecksSection id="tips" title="Recruiter tips" groups={rep.tips} />
@@ -160,64 +165,6 @@ function verdict(score: number) {
   return "Low match for this posting";
 }
 
-/** The few changes that would move the score most, in plain words. */
-function NextSteps({ rep, keywordList, onCopy }: { rep: Report; keywordList: boolean; onCopy: (msg: string) => void }) {
-  const r = rep.result;
-  const byWeight = (a: SkillRow, b: SkillRow) => Number(b.need === "required") - Number(a.need === "required") || b.posting - a.posting;
-  const hard = [...r.hardRows.filter((x) => x.status === "missing").sort(byWeight).map((x) => x.label), ...r.otherTerms.filter((x) => x.status === "missing").map((x) => x.term)];
-  const soft = r.softRows.filter((x) => x.status === "missing").sort(byWeight).map((x) => x.label);
-  const title = rep.searchability.find((g) => g.name === "Job title match")?.items[0];
-  const fails = [...rep.searchability, ...rep.tips]
-    .filter((g) => g.name !== "Job title match")
-    .flatMap((g) => g.items)
-    .filter((it) => it.status === "fail")
-    .slice(0, 2);
-
-  const list = (names: string[], max: number) => names.slice(0, max).join(", ") + (names.length > max ? `, and ${names.length - max} more` : "");
-  const steps: { text: string; names?: string; copy?: string[] }[] = [];
-  if (title && (title.status === "fail" || title.status === "warn"))
-    steps.push({ text: title.status === "fail" ? `Use the job title "${r.title}" in your headline or summary.` : `Move "${r.title}" up to your headline or summary.` });
-  if (hard.length) steps.push({ text: "Add the hard skills you have:", names: list(hard, 6), copy: hard });
-  if (soft.length) steps.push({ text: "Show these in your bullets where true:", names: list(soft, 4), copy: soft });
-  for (const f of fails) steps.push({ text: f.text });
-
-  async function copy(names: string[]) {
-    try {
-      await navigator.clipboard.writeText(names.join(", "));
-      onCopy(`Copied ${names.length} ${names.length === 1 ? "skill" : "skills"}`);
-    } catch {
-      onCopy("Couldn't copy here");
-    }
-  }
-
-  return (
-    <section className="card card-pad next">
-      <h2>{steps.length ? "What to fix first" : "Nothing big to fix"}</h2>
-      {steps.length ? (
-        <ol>
-          {steps.slice(0, 5).map((st, i) => (
-            <li key={i}>
-              <span>
-                {st.text} {st.names && <span className="names">{st.names}</span>}
-              </span>
-              {st.copy ? (
-                <button className="btn ghost small" onClick={() => copy(st.copy!)} type="button" aria-label="Copy these skills">
-                  <CopyIcon />
-                </button>
-              ) : (
-                <span />
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="done">Your resume covers this posting well.</p>
-      )}
-      {!keywordList && <p className="count-line" style={{ margin: "14px 0 0", fontSize: 13 }}>Only common skills were checked. Add a keyword list to check every skill in this posting.</p>}
-    </section>
-  );
-}
-
 type Filter = "all" | "missing" | "found";
 
 function SkillSection({
@@ -225,12 +172,14 @@ function SkillSection({
   title,
   rows,
   extra = [],
+  note,
   onCopy,
 }: {
   id: string;
   title: string;
   rows: SkillRow[];
   extra?: TermRow[];
+  note?: string;
   onCopy: (msg: string) => void;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -269,6 +218,7 @@ function SkillSection({
           )}
         </div>
       </div>
+      {note && <p className="count-line" style={{ fontSize: 13 }}>{note}</p>}
 
       {total === 0 ? (
         <div className="empty">None in this posting.</div>

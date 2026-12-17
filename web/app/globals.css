@@ -323,13 +323,6 @@ textarea.area.kw { height: 150px; margin-top: 12px; font-size: 13px; font-family
 .tag.added { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
 
 /* What to fix first */
-.next { margin-bottom: 16px; }
-.next h2 { font-size: 18px; margin: 0 0 12px; letter-spacing: -0.01em; }
-.next ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: n; }
-.next li { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; font-size: 14.5px; counter-increment: n; }
-.next li::before { content: counter(n); width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 12.5px; font-weight: 650; background: var(--surface-2); color: var(--ink-2); }
-.next .names { color: var(--ink-2); }
-.next .done { color: var(--ink-2); font-size: 14.5px; }
 .count-line { font-size: 14px; color: var(--ink-2); margin: -6px 0 12px; }
 .passed { margin-top: 12px; background: none; border: 0; padding: 0; font-size: 13.5px; color: var(--ink-3); }
 .passed:hover { color: var(--ink-2); }
