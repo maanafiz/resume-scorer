@@ -61,6 +61,8 @@ export function saveScans(key: string, scans: Scan[]) {
   }
 }
 
+/** Colour for a score. Low scores are grey, not red: a low match is a fact
+ * about one posting, not an error. */
 export function tone(score: number) {
-  return score >= 80 ? "good" : score >= 60 ? "warn" : "bad";
+  return score >= 80 ? "good" : score >= 60 ? "warn" : "low";
 }

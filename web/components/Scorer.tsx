@@ -53,7 +53,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
     setBusy(true);
     try {
       const r = await readResume(f);
-      if (!r.text.trim()) setError("No text could be read from that file. If it's a scanned PDF, upload the Word version.");
+      if (!r.text.trim()) setError("No text could be read from that file. Try the Word version.");
       setFile(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : "That file couldn't be read.");
@@ -131,7 +131,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
     <main className="page rise">
       <div className="intro">
         <h1>How well does your resume fit?</h1>
-        <p>Add your resume and the job posting. You&apos;ll get a match score, the skills you have and miss, and fixes to make.</p>
+        <p>Add your resume and a job posting to see your match.</p>
       </div>
 
       <div className="inputs">
@@ -184,7 +184,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
                 <>
                   <UploadIcon />
                   <strong>Drop your resume here</strong>
-                  <span className="muted">Word (.docx) gives the fullest formatting check. PDF and text work too.</span>
+                  <span className="muted">Word, PDF or text</span>
                   <button className="btn small" type="button" onClick={() => inputRef.current?.click()}>Choose file</button>
                 </>
               )}
@@ -216,7 +216,7 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
           <div className="row2">
             <input
               className="text"
-              placeholder="Job title (needed)"
+              placeholder="Job title"
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -230,9 +230,9 @@ export default function Scorer({ storageKey }: { storageKey: string }) {
           {posting.trim().length > 40 && (
             <p className="muted" style={{ fontSize: 12.5, margin: "6px 2px 0" }}>
               {!title.trim()
-                ? "Type the job title. The title check looks for it on your resume."
+                ? "Add the job title."
                 : guessed
-                  ? "Title read from the posting. Check it before you scan."
+                  ? "Title taken from the posting. Check it."
                   : ""}
             </p>
           )}

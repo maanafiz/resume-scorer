@@ -111,8 +111,8 @@ function topPart(text: string): string {
 function titleItem(text: string, title: string): CheckItem {
   if (!titleKey(title)) return item("info", "No job title was given, so this wasn't checked.");
   if (hasTitle(topPart(text), title)) return item("ok", `"${title}" is in your headline or summary.`);
-  if (hasTitle(text, title)) return item("warn", `"${title}" is on your resume, but not in your headline or summary. Put it at the top if it fits.`);
-  return item("fail", `"${title}" isn't on your resume. If it fits your background, use it in your headline or summary.`);
+  if (hasTitle(text, title)) return item("warn", `"${title}" is on your resume, but not at the top. Move it to your headline or summary.`);
+  return item("fail", `"${title}" isn't on your resume. Add it to your headline or summary if it fits.`);
 }
 
 /** Flags dates written in more than one way, such as "Jan 2021" next to "March 2022" or "03/2023". */
@@ -130,9 +130,9 @@ function dateStyleItems(text: string): CheckItem[] {
   const ends = new Set([...text.matchAll(/[-–—]\s*(present|current|now|today)\b/gi)].map((m) => m[1].toLowerCase()));
   const out: CheckItem[] = [];
   if (styles.size > 1)
-    out.push(item("warn", `Dates are written ${styles.size} ways (${[...styles.values()].map((v) => `"${v}"`).join(", ")}). Pick one style, such as "Mar 2021", for every date.`));
+    out.push(item("warn", `Dates are written ${styles.size} ways (${[...styles.values()].map((v) => `"${v}"`).join(", ")}). Use one style, such as "Mar 2021".`));
   else if (styles.size === 1) out.push(item("ok", "Every date is written the same way."));
-  if (ends.size > 1) out.push(item("warn", `Current roles end with different words (${[...ends].join(", ")}). Use one, such as "Present".`));
+  if (ends.size > 1) out.push(item("warn", `Current roles end in different words (${[...ends].join(", ")}). Use one, such as "Present".`));
   return out;
 }
 
@@ -148,26 +148,26 @@ export function readTest(resume: ResumeFile): CheckGroup | null {
   const odd = text.match(/[\uFFFD\uE000-\uF8FF\uFB00-\uFB06]|\(cid:\d+\)/g) ?? [];
   items.push(
     odd.length
-      ? item("fail", `${odd.length} character${odd.length > 1 ? "s" : ""} came out garbled (such as ${sample(odd[0])}). This usually comes from special bullets, icons or fonts. Use plain bullets and a standard font.`)
+      ? item("fail", `${odd.length} character${odd.length > 1 ? "s" : ""} came out garbled, such as ${sample(odd[0])}. Use plain bullets and a standard font.`)
       : item("ok", "All characters came out clean."),
   );
 
   const spaced = text.match(/(?:^|\s)(?:[A-Za-z] ){4,}[A-Za-z](?=\s|$)/m);
   const glued = ls.filter((l) => /[A-Za-z]{28,}/.test(l.replace(/https?:\/\/\S+|\S+@\S+/g, "")));
-  if (spaced) items.push(item("fail", `Some words came out letter by letter ("${spaced[0].trim().slice(0, 24)}"). Remove letter spacing from that text.`));
-  else if (glued.length) items.push(item("warn", `Some words ran together ("${glued[0].match(/[A-Za-z]{28,}/)![0].slice(0, 30)}"). Check the spacing in that line.`));
+  if (spaced) items.push(item("fail", `Some words came out letter by letter ("${spaced[0].trim().slice(0, 24)}"). Remove the letter spacing.`));
+  else if (glued.length) items.push(item("warn", `Some words ran together ("${glued[0].match(/[A-Za-z]{28,}/)![0].slice(0, 30)}"). Check the spacing there.`));
   else items.push(item("ok", "Words came out with normal spacing."));
 
   const first = ls[0] ?? "";
   const top = ls.slice(0, 10).join("\n");
   const looksName = /^[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,4}$/.test(first.trim());
-  items.push(looksName ? item("ok", `Your name came out first ("${first.trim()}").`) : item("warn", `The first line read is "${first.slice(0, 40)}", not your name. Keep your name as plain text at the very top.`));
+  items.push(looksName ? item("ok", `Your name came out first ("${first.trim()}").`) : item("warn", `The first line read is "${first.slice(0, 40)}", not your name. Put your name at the very top as plain text.`));
   const email = /[\w.+-]+@[\w-]+\.[\w.]+/.test(top);
   const phone = /\+?\d[\d\s().-]{8,}\d/.test(top);
   items.push(
     email && phone
       ? item("ok", "Your email and phone came out at the top.")
-      : item("warn", `Your ${!email && !phone ? "email and phone" : !email ? "email" : "phone"} didn't come out near the top. It may sit in a header, text box or column the system skips.`),
+      : item("warn", `Your ${!email && !phone ? "email and phone" : !email ? "email" : "phone"} isn't near the top. It may be in a header, text box or column that systems skip.`),
   );
 
   const heads: [string, string[]][] = [
@@ -176,7 +176,7 @@ export function readTest(resume: ResumeFile): CheckGroup | null {
     ["Skills", ["skills", "technical skills", "core skills", "core competencies"]],
   ];
   const lost = heads.filter(([, w]) => !findHeading(text, w) && new RegExp(`\\b(?:${w.join("|")})\\b`, "i").test(text)).map(([n]) => n);
-  items.push(lost.length ? item("warn", `The ${lost.join(", ")} heading${lost.length > 1 ? "s" : ""} didn't come out on a line of ${lost.length > 1 ? "their" : "its"} own, so a system may not find ${lost.length > 1 ? "those sections" : "that section"}.`) : item("ok", "Section headings came out on lines of their own."));
+  items.push(lost.length ? item("warn", `The ${lost.join(", ")} heading${lost.length > 1 ? "s" : ""} isn't on a line of ${lost.length > 1 ? "their" : "its"} own, so a system may miss ${lost.length > 1 ? "those sections" : "that section"}.`) : item("ok", "Section headings came out on lines of their own."));
 
   const split = text.match(new RegExp(`\\b${MONTH}\\s*\\n\\s*\\d{4}\\b`, "i"));
   const ranges = [...text.matchAll(RANGE)].length;
@@ -210,7 +210,7 @@ export function searchability(resume: ResumeFile, title: string, posting: string
     name: "Contact information",
     about: "Recruiters filter candidates by location and need a way to reach you.",
     items: [
-      hasPlace ? item("ok", "Your city and province or state are near the top.") : item("fail", "Add your city and province or state near your name. Many searches filter by location."),
+      hasPlace ? item("ok", "Your city and province or state are near the top.") : item("fail", "Add your city and province near your name. Recruiters filter by location."),
       hasEmail ? item("ok", "Your email address is there.") : item("fail", "Add an email address."),
       hasPhone ? item("ok", "Your phone number is there.") : item("fail", "Add a phone number."),
     ],
@@ -225,7 +225,7 @@ export function searchability(resume: ResumeFile, title: string, posting: string
     items: [
       exp ? item("ok", "There's a work experience section.") : item("fail", "Use a standard heading such as Experience or Work Experience."),
       edu ? item("ok", "There's an education section.") : item("fail", "Add an Education section with a standard heading."),
-      skills ? item("ok", "There's a skills section.") : item("warn", "A Skills section helps keyword search find you."),
+      skills ? item("ok", "There's a skills section.") : item("warn", "Add a Skills section."),
     ],
   });
 
@@ -244,7 +244,7 @@ export function searchability(resume: ResumeFile, title: string, posting: string
     about: "Clear start and end dates, written one way, let a system work out how long you held each role.",
     items: [
       ranges.length === 0
-        ? item("fail", "No date ranges were found in your experience. Use a format like \"March 2021 – Present\" or \"03/2021 – 05/2024\".")
+        ? item("fail", "No date ranges found in your experience. Use a format like \"Mar 2021 – Present\".")
         : yearOnly.length
           ? item("warn", `${yearOnly.length} of ${ranges.length} date ranges give only the year. Add the month so each role's length is clear.`)
           : item("ok", ranges.length === 1 ? "Your date range uses month and year." : ranges.length === 2 ? "Both date ranges in your experience use month and year." : `All ${ranges.length} date ranges in your experience use month and year.`),
@@ -266,30 +266,30 @@ export function searchability(resume: ResumeFile, title: string, posting: string
         : haveLevel >= reqLevel
           ? item("ok", `The posting asks for a ${reqName}, and your education meets it.`)
           : haveLevel
-            ? item("warn", `The posting asks for a ${reqName}. Your resume shows a lower level, so check the wording of your degree.`)
+            ? item("warn", `The posting asks for a ${reqName}. Your resume shows a lower level.`)
             : item("fail", `The posting asks for a ${reqName}, and no degree was found on your resume.`),
     ],
   });
 
   const fileItems: CheckItem[] = [];
-  if (resume.kind === "pdf") fileItems.push(item("warn", "PDF: most systems read it well, but a .docx is the safest choice and allows formatting checks."));
+  if (resume.kind === "pdf") fileItems.push(item("warn", "PDF is fine for most systems. A .docx is the safest."));
   else if (resume.kind === "docx") fileItems.push(item("ok", "Word (.docx) is read reliably by applicant tracking systems."));
   else fileItems.push(item("info", "Pasted text: file checks were skipped."));
   if (resume.kind === "pdf" || resume.kind === "docx" || resume.kind === "txt") {
     const base = resume.name.replace(/\.[^.]+$/, "");
     fileItems.push(
       /[^A-Za-z0-9 _.\-()]/.test(base)
-        ? item("warn", "The file name has special characters, which some systems handle badly.")
+        ? item("warn", "The file name has special characters. Use letters, numbers and underscores.")
         : item("ok", "The file name has no special characters."),
     );
     fileItems.push(
       base.length > 60
-        ? item("warn", "The file name is long. Something like Firstname_Lastname_Resume reads better.")
+        ? item("warn", "The file name is long. Try Firstname_Lastname_Resume.")
         : item("ok", "The file name is short and readable."),
     );
   }
   if (resume.kind === "pdf" && text.replace(/\s/g, "").length < 300)
-    fileItems.push(item("fail", "Very little text could be read from this PDF. It may be a scanned image, which applicant tracking systems can't read."));
+    fileItems.push(item("fail", "Very little text could be read. It may be a scanned image, which systems can't read."));
   groups.push({ name: "File type", about: "How your file itself is read.", items: fileItems });
 
   return groups;
@@ -311,9 +311,9 @@ export function recruiterTips(resumeText: string, posting: string, title: string
   const junior = /\b(junior|intern|entry[- ]level|new grad|graduate|co-?op|associate)\b/i.test(title);
   let lvl: CheckItem;
   if (need === null) lvl = item("info", "The posting doesn't state a number of years of experience.");
-  else if (have === null) lvl = item("warn", `The posting asks for ${need}+ years. Your resume doesn't make your years of experience clear.`);
+  else if (have === null) lvl = item("warn", `The posting asks for ${need}+ years. Make your years of experience clear.`);
   else if (have + 1 < need) lvl = item("warn", `The posting asks for ${need}+ years, and your resume shows about ${have}.`);
-  else if (junior && have >= need + 6) lvl = item("warn", `This reads as a junior role, and your resume shows about ${have} years. Make sure the level fits what you want.`);
+  else if (junior && have >= need + 6) lvl = item("warn", `This reads as a junior role, and you show about ${have} years. Check the level fits.`);
   else lvl = item("ok", `The posting asks for ${need}+ years, and your resume shows about ${have}.`);
   groups.push({ name: "Job level match", about: "Recruiters compare your years of experience with the role's level.", items: [lvl] });
 
@@ -323,10 +323,10 @@ export function recruiterTips(resumeText: string, posting: string, title: string
     about: "Numbers show the size of what you did.",
     items: [
       n >= 5
-        ? item("ok", `${n} lines show measurable results.`)
+        ? item("ok", `${n} lines show results with numbers.`)
         : n > 0
-          ? item("warn", `Only ${n === 1 ? "1 line shows" : `${n} lines show`} measurable results. Aim for at least 5, such as users, money saved or time cut.`)
-          : item("fail", "No measurable results were found. Add numbers such as users, money saved or time cut."),
+          ? item("warn", `Only ${n === 1 ? "1 line shows" : `${n} lines show`} results with numbers. Aim for 5, such as users, money or time saved.`)
+          : item("fail", "No results with numbers found. Add numbers such as users, money or time saved."),
     ],
   });
 
@@ -337,8 +337,8 @@ export function recruiterTips(resumeText: string, posting: string, title: string
     about: "Overused phrases take space without telling the reader anything.",
     items: [
       found.length
-        ? item("warn", `Consider replacing these overused phrases: ${found.map((f) => `"${f}"`).join(", ")}.`)
-        : item("ok", "No overused phrases or buzzwords were found."),
+        ? item("warn", `Replace these overused phrases: ${found.map((f) => `"${f}"`).join(", ")}.`)
+        : item("ok", "No overused phrases found."),
     ],
   });
 
@@ -355,9 +355,9 @@ export function recruiterTips(resumeText: string, posting: string, title: string
     about: "Most strong resumes run 400 to 1,000 words.",
     items: [
       words > 1000
-        ? item("warn", `Your resume has ${words} words. Over 1,000 tends to bury the key points.`)
+        ? item("warn", `Your resume has ${words} words. Over 1,000 buries the key points.`)
         : words < 350
-          ? item("warn", `Your resume has ${words} words, which may be too thin to show your experience.`)
+          ? item("warn", `Your resume has ${words} words, which may be too thin.`)
           : item("ok", `Your resume has ${words} words, a good length.`),
     ],
   });
@@ -374,7 +374,7 @@ function fontItems(fonts: string[]): CheckItem[] {
   );
   const safe = /arial|calibri|helvetica|georgia|garamond|cambria|times|verdana|tahoma|open sans|roboto|lato|inter|aptos|segoe|source sans|noto sans|liberation|carlito|trebuchet|book antiqua|palatino/i;
   const odd = fonts.filter((f) => !safe.test(f));
-  if (odd.length) out.push(item("warn", `${odd.join(", ")} may not be a standard font. Standard fonts read reliably everywhere.`));
+  if (odd.length) out.push(item("warn", `${odd.join(", ")} may not be a standard font.`));
   return out;
 }
 
@@ -395,13 +395,13 @@ export function formatting(resume: ResumeFile): CheckGroup[] {
       about: "Some systems lose text inside tables and images.",
       items: [
         d.tables ? item("warn", `Your resume has ${d.tables} table${d.tables > 1 ? "s" : ""}. Some systems read table cells out of order.`) : item("ok", "No tables."),
-        d.images ? item("warn", `Your resume has ${d.images} image${d.images > 1 ? "s" : ""}. Systems can't read text inside images, and photos are best left off in North America.`) : item("ok", "No images."),
-        d.justified ? item("warn", "Some text is justified. Left-aligned text is easier to scan.") : item("ok", "Text is left-aligned."),
+        d.images ? item("warn", `Your resume has ${d.images} image${d.images > 1 ? "s" : ""}. Systems can't read text in images.`) : item("ok", "No images."),
+        d.justified ? item("warn", "Some text is justified. Left-align it.") : item("ok", "Text is left-aligned."),
       ],
     });
     const ps: CheckItem[] = [];
-    ps.push(d.headerText ? item("warn", "There's text in the page header. Some systems skip headers, so keep your name and contact details in the body.") : item("ok", "Nothing important is in the page header."));
-    ps.push(d.footerText ? item("warn", "There's text in the page footer, which some systems skip.") : item("ok", "Nothing important is in the page footer."));
+    ps.push(d.headerText ? item("warn", "Your page header has text. Some systems skip headers, so keep contact details in the body.") : item("ok", "Nothing important is in the page header."));
+    ps.push(d.footerText ? item("warn", "Your page footer has text, which some systems skip.") : item("ok", "Nothing important is in the page footer."));
     if (d.marginsIn) {
       const bad = d.marginsIn.filter((m) => m < 0.45 || m > 1.05);
       ps.push(bad.length ? item("warn", `Margins are ${d.marginsIn.map((m) => m.toFixed(2)).join(", ")} inches. Between 0.5 and 1 inch works best.`) : item("ok", "Margins are between 0.5 and 1 inch."));
@@ -427,7 +427,7 @@ export function formatting(resume: ResumeFile): CheckGroup[] {
     groups.push({
       name: "Layout",
       about: "Tables, images, headers and margins can't be checked inside a PDF.",
-      items: [item("info", "Upload the .docx version for checks on tables, images, headers, footers and margins.")],
+      items: [item("info", "Upload the .docx to check tables, images, headers and margins.")],
     });
   } else {
     groups.push({ name: "Formatting", about: "Formatting needs a file.", items: [item("info", "Upload a .docx or PDF to check fonts, layout and page setup.")] });
