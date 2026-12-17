@@ -21,7 +21,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from skills import SKILLS, NOT_SKILLS, HARD, SOFT  # noqa: E402
+from skills import SKILLS, NOT_SKILLS, HARD, SOFT, INTERCHANGEABLE  # noqa: E402
 
 # ---------------- Settings (tuned against 4 Jobscan scans, Dec 2026) ----------------
 WEIGHT_HARD = 0.70       # share of the overall score from hard skills
@@ -228,8 +228,18 @@ def score_bucket(posting_counts, resume_counts, matcher, kind):
             continue
         rc = resume_counts.get(name, 0)
         w = importance(pc)
+        alt = ""
+        if rc == 0:
+            for group in INTERCHANGEABLE:
+                if name in group:
+                    for other in group:
+                        if other != name and resume_counts.get(other, 0) > 0:
+                            alt, rc = other, resume_counts[other]
+                            break
+                if alt:
+                    break
         if rc > 0:
-            credit, status, via = min(1.0, rc / pc) ** COUNT_POWER, "match", ""
+            credit, status, via = min(1.0, rc / pc) ** COUNT_POWER, "match", alt
         elif name in resume_implies:
             credit, status, via = IMPLIED_CREDIT, "partial", resume_implies[name]
         else:

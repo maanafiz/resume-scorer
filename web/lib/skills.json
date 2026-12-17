@@ -1,0 +1,2666 @@
+{
+ "skills": [
+  {
+   "name": "C#",
+   "kind": "hard",
+   "aliases": [
+    "c#",
+    "c sharp",
+    "csharp",
+    "c# development",
+    "c#.net"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Java",
+   "kind": "hard",
+   "aliases": [
+    "java"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Python",
+   "kind": "hard",
+   "aliases": [
+    "python"
+   ],
+   "implies": []
+  },
+  {
+   "name": "JavaScript",
+   "kind": "hard",
+   "aliases": [
+    "javascript",
+    "java script",
+    "cs:JS"
+   ],
+   "implies": []
+  },
+  {
+   "name": "TypeScript",
+   "kind": "hard",
+   "aliases": [
+    "typescript",
+    "cs:TS"
+   ],
+   "implies": [
+    "JavaScript"
+   ]
+  },
+  {
+   "name": "SQL",
+   "kind": "hard",
+   "aliases": [
+    "sql",
+    "sql databases",
+    "sql queries",
+    "writing queries",
+    "t-sql",
+    "tsql",
+    "pl/sql"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Go",
+   "kind": "hard",
+   "aliases": [
+    "golang"
+   ],
+   "implies": []
+  },
+  {
+   "name": "C++",
+   "kind": "hard",
+   "aliases": [
+    "c++",
+    "cpp"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Ruby",
+   "kind": "hard",
+   "aliases": [
+    "ruby"
+   ],
+   "implies": []
+  },
+  {
+   "name": "PHP",
+   "kind": "hard",
+   "aliases": [
+    "php"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Kotlin",
+   "kind": "hard",
+   "aliases": [
+    "kotlin"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Swift",
+   "kind": "hard",
+   "aliases": [
+    "cs:Swift"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Rust",
+   "kind": "hard",
+   "aliases": [
+    "cs:Rust"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Scala",
+   "kind": "hard",
+   "aliases": [
+    "scala"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Bash",
+   "kind": "hard",
+   "aliases": [
+    "bash",
+    "shell scripting",
+    "powershell"
+   ],
+   "implies": []
+  },
+  {
+   "name": "HTML",
+   "kind": "hard",
+   "aliases": [
+    "html",
+    "html5"
+   ],
+   "implies": []
+  },
+  {
+   "name": "CSS",
+   "kind": "hard",
+   "aliases": [
+    "css",
+    "css3",
+    "scss",
+    "sass"
+   ],
+   "implies": []
+  },
+  {
+   "name": "XML",
+   "kind": "hard",
+   "aliases": [
+    "xml"
+   ],
+   "implies": []
+  },
+  {
+   "name": "JSON",
+   "kind": "hard",
+   "aliases": [
+    "json"
+   ],
+   "implies": []
+  },
+  {
+   "name": "ES6",
+   "kind": "hard",
+   "aliases": [
+    "es6",
+    "ecmascript"
+   ],
+   "implies": [
+    "JavaScript"
+   ]
+  },
+  {
+   "name": "VB.NET",
+   "kind": "hard",
+   "aliases": [
+    "vb.net"
+   ],
+   "implies": [
+    ".NET"
+   ]
+  },
+  {
+   "name": ".NET",
+   "kind": "hard",
+   "aliases": [
+    "re:\\.net(?:\\s?(?:framework|\\d+(?:\\.\\d+)?\\+?))?",
+    "dotnet",
+    "dot net",
+    "microsoft .net"
+   ],
+   "implies": []
+  },
+  {
+   "name": ".NET Core",
+   "kind": "hard",
+   "aliases": [
+    "re:\\.net\\s?core(?:\\s?\\d+(?:\\.\\d+)?)?",
+    "dotnet core",
+    "re:\\.net\\s?(?:[5-9]|1\\d)\\+?"
+   ],
+   "implies": [
+    ".NET"
+   ]
+  },
+  {
+   "name": "ASP.NET",
+   "kind": "hard",
+   "aliases": [
+    "asp.net",
+    "asp.net mvc",
+    "asp.net web api",
+    "web api"
+   ],
+   "implies": [
+    ".NET"
+   ]
+  },
+  {
+   "name": "ASP.NET Core",
+   "kind": "hard",
+   "aliases": [
+    "asp.net core"
+   ],
+   "implies": [
+    "ASP.NET",
+    ".NET Core"
+   ]
+  },
+  {
+   "name": "Entity Framework",
+   "kind": "hard",
+   "aliases": [
+    "entity framework",
+    "entity framework core",
+    "ef core",
+    "ef6"
+   ],
+   "implies": [
+    "ORM"
+   ]
+  },
+  {
+   "name": "LINQ",
+   "kind": "hard",
+   "aliases": [
+    "linq"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Blazor",
+   "kind": "hard",
+   "aliases": [
+    "blazor"
+   ],
+   "implies": [
+    ".NET"
+   ]
+  },
+  {
+   "name": "WPF",
+   "kind": "hard",
+   "aliases": [
+    "wpf"
+   ],
+   "implies": [
+    ".NET"
+   ]
+  },
+  {
+   "name": "Dapper",
+   "kind": "hard",
+   "aliases": [
+    "dapper"
+   ],
+   "implies": [
+    "ORM"
+   ]
+  },
+  {
+   "name": "SignalR",
+   "kind": "hard",
+   "aliases": [
+    "signalr"
+   ],
+   "implies": []
+  },
+  {
+   "name": "MediatR",
+   "kind": "hard",
+   "aliases": [
+    "mediatr",
+    "mediator pattern"
+   ],
+   "implies": [
+    "Design Patterns"
+   ]
+  },
+  {
+   "name": "Spring Boot",
+   "kind": "hard",
+   "aliases": [
+    "spring boot",
+    "spring framework",
+    "cs:Spring"
+   ],
+   "implies": [
+    "Java"
+   ]
+  },
+  {
+   "name": "Django",
+   "kind": "hard",
+   "aliases": [
+    "django"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "Flask",
+   "kind": "hard",
+   "aliases": [
+    "flask"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "FastAPI",
+   "kind": "hard",
+   "aliases": [
+    "fastapi"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "Node.js",
+   "kind": "hard",
+   "aliases": [
+    "node.js",
+    "nodejs",
+    "node js"
+   ],
+   "implies": [
+    "JavaScript"
+   ]
+  },
+  {
+   "name": "Express",
+   "kind": "hard",
+   "aliases": [
+    "express.js",
+    "expressjs"
+   ],
+   "implies": [
+    "Node.js"
+   ]
+  },
+  {
+   "name": "Angular",
+   "kind": "hard",
+   "aliases": [
+    "angular",
+    "angularjs",
+    "angular js"
+   ],
+   "implies": [
+    "Front-End Development"
+   ]
+  },
+  {
+   "name": "React",
+   "kind": "hard",
+   "aliases": [
+    "react",
+    "react.js",
+    "reactjs"
+   ],
+   "implies": [
+    "Front-End Development"
+   ]
+  },
+  {
+   "name": "Vue.js",
+   "kind": "hard",
+   "aliases": [
+    "vue.js",
+    "vue",
+    "vuejs"
+   ],
+   "implies": [
+    "Front-End Development"
+   ]
+  },
+  {
+   "name": "jQuery",
+   "kind": "hard",
+   "aliases": [
+    "jquery"
+   ],
+   "implies": [
+    "JavaScript"
+   ]
+  },
+  {
+   "name": "Next.js",
+   "kind": "hard",
+   "aliases": [
+    "next.js",
+    "nextjs"
+   ],
+   "implies": [
+    "React"
+   ]
+  },
+  {
+   "name": "SQL Server",
+   "kind": "hard",
+   "aliases": [
+    "sql server",
+    "mssql",
+    "ms sql",
+    "microsoft sql server",
+    "ms sql server"
+   ],
+   "implies": [
+    "SQL",
+    "RDBMS"
+   ]
+  },
+  {
+   "name": "PostgreSQL",
+   "kind": "hard",
+   "aliases": [
+    "postgresql",
+    "postgres",
+    "pgsql"
+   ],
+   "implies": [
+    "SQL",
+    "RDBMS"
+   ]
+  },
+  {
+   "name": "MySQL",
+   "kind": "hard",
+   "aliases": [
+    "mysql"
+   ],
+   "implies": [
+    "SQL",
+    "RDBMS"
+   ]
+  },
+  {
+   "name": "Oracle",
+   "kind": "hard",
+   "aliases": [
+    "oracle database",
+    "oracle db",
+    "oracle"
+   ],
+   "implies": [
+    "SQL",
+    "RDBMS"
+   ]
+  },
+  {
+   "name": "Azure SQL",
+   "kind": "hard",
+   "aliases": [
+    "azure sql",
+    "azure sql database"
+   ],
+   "implies": [
+    "SQL",
+    "Azure",
+    "RDBMS"
+   ]
+  },
+  {
+   "name": "RDBMS",
+   "kind": "hard",
+   "aliases": [
+    "rdbms",
+    "relational database",
+    "relational databases",
+    "relational database management"
+   ],
+   "implies": [
+    "Databases"
+   ]
+  },
+  {
+   "name": "Databases",
+   "kind": "hard",
+   "aliases": [
+    "database",
+    "databases",
+    "database knowledge",
+    "cs:DB"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Database Design",
+   "kind": "hard",
+   "aliases": [
+    "database design",
+    "data modeling",
+    "data modelling",
+    "schema design"
+   ],
+   "implies": [
+    "Databases"
+   ]
+  },
+  {
+   "name": "Query Optimization",
+   "kind": "hard",
+   "aliases": [
+    "query optimization",
+    "query tuning",
+    "tuning slow queries",
+    "optimizing databases",
+    "database optimization",
+    "performance tuning"
+   ],
+   "implies": []
+  },
+  {
+   "name": "MongoDB",
+   "kind": "hard",
+   "aliases": [
+    "mongodb",
+    "mongo db",
+    "mongodb atlas"
+   ],
+   "implies": [
+    "NoSQL"
+   ]
+  },
+  {
+   "name": "Cassandra",
+   "kind": "hard",
+   "aliases": [
+    "cassandra"
+   ],
+   "implies": [
+    "NoSQL"
+   ]
+  },
+  {
+   "name": "DynamoDB",
+   "kind": "hard",
+   "aliases": [
+    "dynamodb"
+   ],
+   "implies": [
+    "NoSQL"
+   ]
+  },
+  {
+   "name": "Cosmos DB",
+   "kind": "hard",
+   "aliases": [
+    "cosmos db",
+    "cosmosdb"
+   ],
+   "implies": [
+    "NoSQL",
+    "Azure"
+   ]
+  },
+  {
+   "name": "NoSQL",
+   "kind": "hard",
+   "aliases": [
+    "nosql"
+   ],
+   "implies": [
+    "Databases"
+   ]
+  },
+  {
+   "name": "Redis",
+   "kind": "hard",
+   "aliases": [
+    "redis",
+    "azure cache",
+    "elasticache"
+   ],
+   "implies": [
+    "Caching"
+   ]
+  },
+  {
+   "name": "Elasticsearch",
+   "kind": "hard",
+   "aliases": [
+    "elasticsearch",
+    "elastic search",
+    "opensearch"
+   ],
+   "implies": []
+  },
+  {
+   "name": "BigQuery",
+   "kind": "hard",
+   "aliases": [
+    "bigquery",
+    "gbq",
+    "google bigquery"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Snowflake",
+   "kind": "hard",
+   "aliases": [
+    "snowflake"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Kafka",
+   "kind": "hard",
+   "aliases": [
+    "kafka",
+    "apache kafka",
+    "msk"
+   ],
+   "implies": [
+    "Message Queues",
+    "Event-Driven Architecture"
+   ]
+  },
+  {
+   "name": "RabbitMQ",
+   "kind": "hard",
+   "aliases": [
+    "rabbitmq",
+    "rabbit mq"
+   ],
+   "implies": [
+    "Message Queues"
+   ]
+  },
+  {
+   "name": "Azure Service Bus",
+   "kind": "hard",
+   "aliases": [
+    "service bus",
+    "azure service bus"
+   ],
+   "implies": [
+    "Message Queues",
+    "Azure"
+   ]
+  },
+  {
+   "name": "Azure Event Hubs",
+   "kind": "hard",
+   "aliases": [
+    "event hub",
+    "event hubs",
+    "eventhub",
+    "eventhubs"
+   ],
+   "implies": [
+    "Azure",
+    "Event-Driven Architecture"
+   ]
+  },
+  {
+   "name": "AWS SQS",
+   "kind": "hard",
+   "aliases": [
+    "sqs",
+    "amazon sqs",
+    "aws sqs",
+    "sqs fifo"
+   ],
+   "implies": [
+    "Message Queues",
+    "AWS"
+   ]
+  },
+  {
+   "name": "AWS SNS",
+   "kind": "hard",
+   "aliases": [
+    "sns",
+    "amazon sns"
+   ],
+   "implies": [
+    "AWS"
+   ]
+  },
+  {
+   "name": "MSMQ",
+   "kind": "hard",
+   "aliases": [
+    "msmq"
+   ],
+   "implies": [
+    "Message Queues"
+   ]
+  },
+  {
+   "name": "ElasticMQ",
+   "kind": "hard",
+   "aliases": [
+    "elasticmq"
+   ],
+   "implies": [
+    "Message Queues"
+   ]
+  },
+  {
+   "name": "Message Queues",
+   "kind": "hard",
+   "aliases": [
+    "message queue",
+    "message queues",
+    "message queuing",
+    "message broker",
+    "message bus",
+    "queues",
+    "queue"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Event-Driven Architecture",
+   "kind": "hard",
+   "aliases": [
+    "event-driven",
+    "event driven",
+    "event-driven architecture",
+    "event sourcing",
+    "pub/sub",
+    "publish/subscribe"
+   ],
+   "implies": []
+  },
+  {
+   "name": "AWS",
+   "kind": "hard",
+   "aliases": [
+    "aws",
+    "amazon web services"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "AWS Lambda",
+   "kind": "hard",
+   "aliases": [
+    "lambda",
+    "aws lambda"
+   ],
+   "implies": [
+    "AWS",
+    "Serverless"
+   ]
+  },
+  {
+   "name": "AWS S3",
+   "kind": "hard",
+   "aliases": [
+    "s3",
+    "amazon s3"
+   ],
+   "implies": [
+    "AWS"
+   ]
+  },
+  {
+   "name": "AWS EC2",
+   "kind": "hard",
+   "aliases": [
+    "ec2"
+   ],
+   "implies": [
+    "AWS"
+   ]
+  },
+  {
+   "name": "AWS EKS",
+   "kind": "hard",
+   "aliases": [
+    "eks"
+   ],
+   "implies": [
+    "AWS",
+    "Kubernetes"
+   ]
+  },
+  {
+   "name": "AWS ECS",
+   "kind": "hard",
+   "aliases": [
+    "ecs",
+    "fargate"
+   ],
+   "implies": [
+    "AWS",
+    "Docker"
+   ]
+  },
+  {
+   "name": "AWS RDS",
+   "kind": "hard",
+   "aliases": [
+    "rds",
+    "aurora"
+   ],
+   "implies": [
+    "AWS"
+   ]
+  },
+  {
+   "name": "AWS Step Functions",
+   "kind": "hard",
+   "aliases": [
+    "step functions"
+   ],
+   "implies": [
+    "AWS",
+    "Workflow Orchestration"
+   ]
+  },
+  {
+   "name": "API Gateway",
+   "kind": "hard",
+   "aliases": [
+    "api gateway"
+   ],
+   "implies": []
+  },
+  {
+   "name": "CloudFormation",
+   "kind": "hard",
+   "aliases": [
+    "cloudformation"
+   ],
+   "implies": [
+    "Infrastructure as Code",
+    "AWS"
+   ]
+  },
+  {
+   "name": "Terraform",
+   "kind": "hard",
+   "aliases": [
+    "terraform"
+   ],
+   "implies": [
+    "Infrastructure as Code"
+   ]
+  },
+  {
+   "name": "Infrastructure as Code",
+   "kind": "hard",
+   "aliases": [
+    "infrastructure as code",
+    "iac",
+    "bicep",
+    "arm templates",
+    "pulumi"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Azure",
+   "kind": "hard",
+   "aliases": [
+    "azure",
+    "microsoft azure",
+    "azure cloud"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "Azure App Service",
+   "kind": "hard",
+   "aliases": [
+    "app service",
+    "app services",
+    "azure app service"
+   ],
+   "implies": [
+    "Azure"
+   ]
+  },
+  {
+   "name": "Azure Functions",
+   "kind": "hard",
+   "aliases": [
+    "azure functions",
+    "azure function"
+   ],
+   "implies": [
+    "Azure",
+    "Serverless"
+   ]
+  },
+  {
+   "name": "Azure Storage",
+   "kind": "hard",
+   "aliases": [
+    "blob storage",
+    "table storage",
+    "azure storage",
+    "queue storage"
+   ],
+   "implies": [
+    "Azure"
+   ]
+  },
+  {
+   "name": "Azure DevOps",
+   "kind": "hard",
+   "aliases": [
+    "azure devops",
+    "vsts",
+    "tfs"
+   ],
+   "implies": [
+    "CI/CD",
+    "DevOps",
+    "Azure"
+   ]
+  },
+  {
+   "name": "GCP",
+   "kind": "hard",
+   "aliases": [
+    "gcp",
+    "google cloud",
+    "google cloud platform",
+    "google compute engine"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "Cloud",
+   "kind": "hard",
+   "aliases": [
+    "cloud",
+    "cloud services",
+    "cloud platforms",
+    "cloud platform",
+    "cloud computing",
+    "cloud-native",
+    "cloud native",
+    "cloud environment"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Serverless",
+   "kind": "hard",
+   "aliases": [
+    "serverless"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "Docker",
+   "kind": "hard",
+   "aliases": [
+    "docker",
+    "containers",
+    "containerization",
+    "containerized",
+    "container"
+   ],
+   "implies": [
+    "DevOps"
+   ]
+  },
+  {
+   "name": "Kubernetes",
+   "kind": "hard",
+   "aliases": [
+    "kubernetes",
+    "k8s",
+    "aks",
+    "openshift",
+    "helm"
+   ],
+   "implies": [
+    "DevOps",
+    "Docker"
+   ]
+  },
+  {
+   "name": "CI/CD",
+   "kind": "hard",
+   "aliases": [
+    "ci/cd",
+    "ci cd",
+    "cicd",
+    "continuous integration",
+    "continuous delivery",
+    "continuous deployment",
+    "ci/cd pipelines",
+    "build pipelines",
+    "deployment pipelines"
+   ],
+   "implies": [
+    "DevOps"
+   ]
+  },
+  {
+   "name": "Jenkins",
+   "kind": "hard",
+   "aliases": [
+    "jenkins"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "GitHub Actions",
+   "kind": "hard",
+   "aliases": [
+    "github actions"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "Bitbucket Pipelines",
+   "kind": "hard",
+   "aliases": [
+    "bitbucket pipeline",
+    "bitbucket pipelines"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "GitLab CI",
+   "kind": "hard",
+   "aliases": [
+    "gitlab ci",
+    "gitlab"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "TeamCity",
+   "kind": "hard",
+   "aliases": [
+    "teamcity"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "Octopus Deploy",
+   "kind": "hard",
+   "aliases": [
+    "octopus deploy",
+    "cs:Octopus"
+   ],
+   "implies": [
+    "CI/CD"
+   ]
+  },
+  {
+   "name": "DevOps",
+   "kind": "hard",
+   "aliases": [
+    "devops",
+    "dev ops",
+    "devops practices"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Linux",
+   "kind": "hard",
+   "aliases": [
+    "linux",
+    "unix",
+    "ubuntu"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Windows",
+   "kind": "hard",
+   "aliases": [
+    "windows",
+    "windows server",
+    "iis"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Git",
+   "kind": "hard",
+   "aliases": [
+    "git",
+    "version control",
+    "version control systems",
+    "source control",
+    "source control systems",
+    "distributed source control",
+    "github",
+    "bitbucket"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Observability",
+   "kind": "hard",
+   "aliases": [
+    "observability",
+    "monitoring",
+    "logging",
+    "telemetry",
+    "opentelemetry",
+    "apm"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Prometheus",
+   "kind": "hard",
+   "aliases": [
+    "prometheus"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Grafana",
+   "kind": "hard",
+   "aliases": [
+    "grafana"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Sentry",
+   "kind": "hard",
+   "aliases": [
+    "sentry"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Datadog",
+   "kind": "hard",
+   "aliases": [
+    "datadog"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Splunk",
+   "kind": "hard",
+   "aliases": [
+    "splunk"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "New Relic",
+   "kind": "hard",
+   "aliases": [
+    "new relic"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Application Insights",
+   "kind": "hard",
+   "aliases": [
+    "application insights",
+    "app insights",
+    "azure monitor"
+   ],
+   "implies": [
+    "Observability",
+    "Azure"
+   ]
+  },
+  {
+   "name": "ELK Stack",
+   "kind": "hard",
+   "aliases": [
+    "cs:ELK",
+    "kibana",
+    "logstash"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Serilog",
+   "kind": "hard",
+   "aliases": [
+    "serilog",
+    "cs:Seq",
+    "nlog",
+    "log4net"
+   ],
+   "implies": [
+    "Observability"
+   ]
+  },
+  {
+   "name": "Unit Testing",
+   "kind": "hard",
+   "aliases": [
+    "unit testing",
+    "unit test",
+    "unit tests",
+    "tdd",
+    "test-driven development",
+    "test driven development"
+   ],
+   "implies": [
+    "Testing"
+   ]
+  },
+  {
+   "name": "Integration Testing",
+   "kind": "hard",
+   "aliases": [
+    "integration testing",
+    "integration test",
+    "integration tests",
+    "integration test suites"
+   ],
+   "implies": [
+    "Testing"
+   ]
+  },
+  {
+   "name": "Automated Testing",
+   "kind": "hard",
+   "aliases": [
+    "automated testing",
+    "test automation",
+    "automated tests",
+    "automated test",
+    "testing frameworks",
+    "test frameworks",
+    "automated test frameworks"
+   ],
+   "implies": [
+    "Testing"
+   ]
+  },
+  {
+   "name": "End-to-End Testing",
+   "kind": "hard",
+   "aliases": [
+    "end-to-end testing",
+    "e2e testing",
+    "e2e tests",
+    "end-to-end tests"
+   ],
+   "implies": [
+    "Testing"
+   ]
+  },
+  {
+   "name": "Testing",
+   "kind": "hard",
+   "aliases": [
+    "testing",
+    "cs:QA",
+    "quality assurance",
+    "test coverage"
+   ],
+   "implies": []
+  },
+  {
+   "name": "xUnit",
+   "kind": "hard",
+   "aliases": [
+    "xunit",
+    "xunit.net"
+   ],
+   "implies": [
+    "Unit Testing"
+   ]
+  },
+  {
+   "name": "NUnit",
+   "kind": "hard",
+   "aliases": [
+    "nunit"
+   ],
+   "implies": [
+    "Unit Testing"
+   ]
+  },
+  {
+   "name": "MSTest",
+   "kind": "hard",
+   "aliases": [
+    "mstest"
+   ],
+   "implies": [
+    "Unit Testing"
+   ]
+  },
+  {
+   "name": "JUnit",
+   "kind": "hard",
+   "aliases": [
+    "junit"
+   ],
+   "implies": [
+    "Unit Testing"
+   ]
+  },
+  {
+   "name": "Moq",
+   "kind": "hard",
+   "aliases": [
+    "moq",
+    "nsubstitute"
+   ],
+   "implies": [
+    "Unit Testing"
+   ]
+  },
+  {
+   "name": "Selenium",
+   "kind": "hard",
+   "aliases": [
+    "selenium"
+   ],
+   "implies": [
+    "Automated Testing"
+   ]
+  },
+  {
+   "name": "Playwright",
+   "kind": "hard",
+   "aliases": [
+    "playwright"
+   ],
+   "implies": [
+    "Automated Testing"
+   ]
+  },
+  {
+   "name": "Cypress",
+   "kind": "hard",
+   "aliases": [
+    "cypress"
+   ],
+   "implies": [
+    "Automated Testing"
+   ]
+  },
+  {
+   "name": "WireMock",
+   "kind": "hard",
+   "aliases": [
+    "wiremock"
+   ],
+   "implies": [
+    "Testing"
+   ]
+  },
+  {
+   "name": "Postman",
+   "kind": "hard",
+   "aliases": [
+    "postman"
+   ],
+   "implies": [
+    "API Testing"
+   ]
+  },
+  {
+   "name": "Bruno",
+   "kind": "hard",
+   "aliases": [
+    "cs:Bruno"
+   ],
+   "implies": [
+    "API Testing"
+   ]
+  },
+  {
+   "name": "Insomnia",
+   "kind": "hard",
+   "aliases": [
+    "cs:Insomnia"
+   ],
+   "implies": [
+    "API Testing"
+   ]
+  },
+  {
+   "name": "API Testing",
+   "kind": "hard",
+   "aliases": [
+    "api testing",
+    "api tests",
+    "api test suites"
+   ],
+   "implies": [
+    "Testing"
+   ]
+  },
+  {
+   "name": "REST APIs",
+   "kind": "hard",
+   "aliases": [
+    "cs:REST",
+    "restful",
+    "rest api",
+    "rest apis",
+    "restful api",
+    "restful apis",
+    "restful services",
+    "restful service",
+    "restful api design"
+   ],
+   "implies": [
+    "APIs"
+   ]
+  },
+  {
+   "name": "APIs",
+   "kind": "hard",
+   "aliases": [
+    "api",
+    "apis",
+    "web api",
+    "api design",
+    "api development"
+   ],
+   "implies": []
+  },
+  {
+   "name": "API Integration",
+   "kind": "hard",
+   "aliases": [
+    "api integration",
+    "api integrations",
+    "third-party apis",
+    "3rd party apis",
+    "third party apis",
+    "third-party integrations",
+    "integrations",
+    "integration architectures"
+   ],
+   "implies": [
+    "APIs"
+   ]
+  },
+  {
+   "name": "GraphQL",
+   "kind": "hard",
+   "aliases": [
+    "graphql"
+   ],
+   "implies": [
+    "APIs"
+   ]
+  },
+  {
+   "name": "gRPC",
+   "kind": "hard",
+   "aliases": [
+    "grpc"
+   ],
+   "implies": [
+    "APIs"
+   ]
+  },
+  {
+   "name": "WebSocket",
+   "kind": "hard",
+   "aliases": [
+    "websocket",
+    "websockets"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Web Services",
+   "kind": "hard",
+   "aliases": [
+    "web services",
+    "web service",
+    "web service development",
+    "soap"
+   ],
+   "implies": [
+    "APIs"
+   ]
+  },
+  {
+   "name": "Microservices",
+   "kind": "hard",
+   "aliases": [
+    "microservices",
+    "microservice",
+    "micro services",
+    "microservices architecture"
+   ],
+   "implies": [
+    "Distributed Systems"
+   ]
+  },
+  {
+   "name": "Distributed Systems",
+   "kind": "hard",
+   "aliases": [
+    "distributed systems",
+    "distributed system",
+    "distributed architectures",
+    "distributed applications",
+    "distributed software",
+    "distributed web application"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Software Architecture",
+   "kind": "hard",
+   "aliases": [
+    "software architecture",
+    "system design",
+    "architecture principles",
+    "solution architecture",
+    "design and architecture",
+    "architectural"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Design Patterns",
+   "kind": "hard",
+   "aliases": [
+    "design patterns",
+    "design pattern",
+    "solid principles",
+    "cs:SOLID",
+    "dependency injection",
+    "repository pattern"
+   ],
+   "implies": []
+  },
+  {
+   "name": "CQRS",
+   "kind": "hard",
+   "aliases": [
+    "cqrs"
+   ],
+   "implies": [
+    "Design Patterns"
+   ]
+  },
+  {
+   "name": "Domain-Driven Design",
+   "kind": "hard",
+   "aliases": [
+    "domain-driven design",
+    "domain driven design",
+    "ddd"
+   ],
+   "implies": [
+    "Software Architecture"
+   ]
+  },
+  {
+   "name": "Object-Oriented Design",
+   "kind": "hard",
+   "aliases": [
+    "object-oriented",
+    "object oriented",
+    "oop",
+    "ood",
+    "object-oriented design",
+    "object-oriented programming"
+   ],
+   "implies": []
+  },
+  {
+   "name": "ORM",
+   "kind": "hard",
+   "aliases": [
+    "orm",
+    "orms",
+    "orm tools",
+    "object-relational mapping"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Caching",
+   "kind": "hard",
+   "aliases": [
+    "caching",
+    "cache",
+    "caches",
+    "caching strategies"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Scalability",
+   "kind": "hard",
+   "aliases": [
+    "scalability",
+    "scalable",
+    "high availability",
+    "highly available",
+    "high throughput"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Performance Optimization",
+   "kind": "hard",
+   "aliases": [
+    "performance optimization",
+    "performance tuning",
+    "performance critical",
+    "performance-critical"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Server-Side Development",
+   "kind": "hard",
+   "aliases": [
+    "server-side",
+    "server side",
+    "backend",
+    "back-end",
+    "back end",
+    "backend development",
+    "backend systems",
+    "backend applications"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Front-End Development",
+   "kind": "hard",
+   "aliases": [
+    "front-end",
+    "frontend",
+    "front end",
+    "front-end languages",
+    "ui development"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Full-Stack Development",
+   "kind": "hard",
+   "aliases": [
+    "full-stack",
+    "full stack",
+    "fullstack"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Web Development",
+   "kind": "hard",
+   "aliases": [
+    "web applications",
+    "web application",
+    "web development",
+    "web application development",
+    "web apps"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Data Access Layer",
+   "kind": "hard",
+   "aliases": [
+    "data access layer",
+    "data access layers",
+    "data layer"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Data Structures and Algorithms",
+   "kind": "hard",
+   "aliases": [
+    "data structures",
+    "algorithms"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Workflow Orchestration",
+   "kind": "hard",
+   "aliases": [
+    "workflow",
+    "workflows",
+    "workflow orchestration",
+    "schedulers",
+    "scheduler",
+    "job scheduling",
+    "hangfire",
+    "quartz"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Reporting and Dashboards",
+   "kind": "hard",
+   "aliases": [
+    "report generation",
+    "reporting",
+    "dashboards",
+    "dashboard",
+    "reports",
+    "power bi",
+    "ssrs"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Data Engineering",
+   "kind": "hard",
+   "aliases": [
+    "data engineering",
+    "data pipelines",
+    "data pipeline",
+    "etl",
+    "data processing",
+    "elt"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Authentication and Authorization",
+   "kind": "hard",
+   "aliases": [
+    "authentication",
+    "authorization",
+    "oauth",
+    "oauth2",
+    "oauth 2.0",
+    "openid connect",
+    "oidc",
+    "jwt",
+    "identity server",
+    "identityserver",
+    "azure ad",
+    "entra id",
+    "sso"
+   ],
+   "implies": [
+    "Security"
+   ]
+  },
+  {
+   "name": "OWASP",
+   "kind": "hard",
+   "aliases": [
+    "owasp",
+    "owasp guidelines",
+    "owasp top 10"
+   ],
+   "implies": [
+    "Security"
+   ]
+  },
+  {
+   "name": "Security",
+   "kind": "hard",
+   "aliases": [
+    "secure coding",
+    "security best practices",
+    "application security",
+    "secure software development",
+    "secure programming",
+    "vulnerabilities",
+    "security"
+   ],
+   "implies": []
+  },
+  {
+   "name": "AI-Assisted Development",
+   "kind": "hard",
+   "aliases": [
+    "claude code",
+    "github copilot",
+    "copilot",
+    "cs:Cursor",
+    "ai coding assistants",
+    "ai-assisted",
+    "ai assisted",
+    "ai-assisted development",
+    "ai-driven tools",
+    "ai tools"
+   ],
+   "implies": [
+    "AI"
+   ]
+  },
+  {
+   "name": "AI",
+   "kind": "hard",
+   "aliases": [
+    "cs:AI",
+    "artificial intelligence",
+    "ai/ml",
+    "machine learning",
+    "cs:ML",
+    "llm",
+    "llms",
+    "genai",
+    "generative ai",
+    "rag",
+    "ai agent",
+    "ai agents"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Agile",
+   "kind": "hard",
+   "aliases": [
+    "agile",
+    "agile methodology",
+    "agile methodologies",
+    "agile development",
+    "agile software development",
+    "agile-based",
+    "kanban"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Scrum",
+   "kind": "hard",
+   "aliases": [
+    "scrum",
+    "sprints",
+    "sprint",
+    "sprint planning"
+   ],
+   "implies": [
+    "Agile"
+   ]
+  },
+  {
+   "name": "SDLC",
+   "kind": "hard",
+   "aliases": [
+    "sdlc",
+    "software development lifecycle",
+    "software development life cycle",
+    "development lifecycle",
+    "development lifecycles"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Code Review",
+   "kind": "hard",
+   "aliases": [
+    "code review",
+    "code reviews",
+    "code-reviews",
+    "peer code-reviews",
+    "peer reviews",
+    "pull requests"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Debugging",
+   "kind": "hard",
+   "aliases": [
+    "debugging",
+    "debug"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Troubleshooting",
+   "kind": "hard",
+   "aliases": [
+    "troubleshooting",
+    "troubleshoot",
+    "root-cause analysis",
+    "root cause analysis",
+    "production issues",
+    "production support",
+    "on-call"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Refactoring",
+   "kind": "hard",
+   "aliases": [
+    "refactoring",
+    "refactor"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Technical Documentation",
+   "kind": "hard",
+   "aliases": [
+    "technical documentation",
+    "documentation",
+    "documented",
+    "document complex technical systems",
+    "technical writing"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Technical Design",
+   "kind": "hard",
+   "aliases": [
+    "technical design",
+    "design reviews",
+    "design review",
+    "design documents"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Estimation",
+   "kind": "hard",
+   "aliases": [
+    "estimation",
+    "estimates",
+    "estimating"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Requirements Gathering",
+   "kind": "hard",
+   "aliases": [
+    "requirements gathering",
+    "requirements analysis",
+    "requirements"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Production Systems",
+   "kind": "hard",
+   "aliases": [
+    "production systems",
+    "production software",
+    "production environments",
+    "production"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Proof of Concept",
+   "kind": "hard",
+   "aliases": [
+    "poc",
+    "pocs",
+    "proof of concept",
+    "proofs of concept",
+    "prototypes",
+    "prototype",
+    "prototyping",
+    "minimum viable products",
+    "mvp"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Product Roadmap",
+   "kind": "hard",
+   "aliases": [
+    "product roadmap",
+    "roadmap",
+    "roadmaps"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Project Management",
+   "kind": "hard",
+   "aliases": [
+    "project management",
+    "managing projects",
+    "manage projects",
+    "project planning",
+    "project-leadership",
+    "project leadership"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Software Engineering",
+   "kind": "hard",
+   "aliases": [
+    "software engineering",
+    "software development"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Computer Science",
+   "kind": "hard",
+   "aliases": [
+    "computer science",
+    "computer engineering",
+    "cs degree",
+    "software engineering degree"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Automation",
+   "kind": "hard",
+   "aliases": [
+    "automation",
+    "automate",
+    "automated",
+    "engineering automation"
+   ],
+   "implies": []
+  },
+  {
+   "name": "UI/UX Design",
+   "kind": "hard",
+   "aliases": [
+    "ui/ux",
+    "ui/ux design",
+    "ux design",
+    "ui design",
+    "user experience"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Visual Studio",
+   "kind": "hard",
+   "aliases": [
+    "visual studio",
+    "vs code",
+    "visual studio code",
+    "vscode",
+    "cs:Rider"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Jira",
+   "kind": "hard",
+   "aliases": [
+    "jira",
+    "confluence"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Google Workspace",
+   "kind": "hard",
+   "aliases": [
+    "google suite",
+    "g suite",
+    "google workspace",
+    "google sheets",
+    "google docs"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Microsoft Office",
+   "kind": "hard",
+   "aliases": [
+    "microsoft office",
+    "ms office",
+    "excel",
+    "microsoft 365",
+    "office 365"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Healthcare IT",
+   "kind": "hard",
+   "aliases": [
+    "healthcare it",
+    "hl7",
+    "fhir",
+    "hipaa",
+    "ehr",
+    "emr",
+    "healthcare experience"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Travel and Expense Domain",
+   "kind": "hard",
+   "aliases": [
+    "corporate travel",
+    "expense management",
+    "booking engines",
+    "travel domain"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Microsoft Certifications",
+   "kind": "hard",
+   "aliases": [
+    "microsoft certifications",
+    "azure fundamentals",
+    "az-900",
+    "az-204"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Communication",
+   "kind": "soft",
+   "aliases": [
+    "communication",
+    "communication skills",
+    "communicate",
+    "communicating",
+    "verbal and written communication",
+    "written and verbal communication",
+    "verbal communication",
+    "written communication",
+    "verbal and written",
+    "written and verbal"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Collaboration",
+   "kind": "soft",
+   "aliases": [
+    "collaboration",
+    "collaborate",
+    "collaborated",
+    "collaborating",
+    "collaborative",
+    "cross-functional",
+    "cross functional"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Teamwork",
+   "kind": "soft",
+   "aliases": [
+    "teamwork",
+    "team player",
+    "team-player",
+    "team-oriented"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Leadership",
+   "kind": "soft",
+   "aliases": [
+    "leadership",
+    "technical leadership",
+    "team lead",
+    "tech lead",
+    "led a team",
+    "leading teams"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Mentoring",
+   "kind": "soft",
+   "aliases": [
+    "mentoring",
+    "mentor",
+    "mentored",
+    "mentorship",
+    "mentors",
+    "coaching",
+    "coached"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Problem Solving",
+   "kind": "soft",
+   "aliases": [
+    "problem solving",
+    "problem-solving",
+    "problem-solve",
+    "solve problems",
+    "solving problems",
+    "solved",
+    "solve"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Analytical Skills",
+   "kind": "soft",
+   "aliases": [
+    "analytical",
+    "analytical skills",
+    "analysis",
+    "analyze",
+    "analyzing"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Attention to Detail",
+   "kind": "soft",
+   "aliases": [
+    "attention to detail",
+    "detail-oriented",
+    "detail oriented",
+    "meticulous",
+    "high accuracy",
+    "accuracy"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Organization",
+   "kind": "soft",
+   "aliases": [
+    "organized",
+    "highly organized",
+    "organizational skills",
+    "organisation"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Multitasking",
+   "kind": "soft",
+   "aliases": [
+    "multitasking",
+    "multi-tasking",
+    "manage multiple tasks",
+    "multiple tasks",
+    "multiple priorities",
+    "prioritizing tasks",
+    "prioritize",
+    "prioritization",
+    "competing priorities",
+    "fast changing priorities"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Time Management",
+   "kind": "soft",
+   "aliases": [
+    "time management",
+    "deadlines",
+    "timely delivery",
+    "on time"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Working Under Pressure",
+   "kind": "soft",
+   "aliases": [
+    "under pressure",
+    "work well under pressure",
+    "working under pressure",
+    "fast-paced",
+    "fast paced"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Adaptability",
+   "kind": "soft",
+   "aliases": [
+    "adaptability",
+    "adaptable",
+    "flexible",
+    "ever changing",
+    "ever-changing",
+    "learn quickly",
+    "fast learner"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Ownership",
+   "kind": "soft",
+   "aliases": [
+    "ownership",
+    "owned",
+    "own",
+    "accountability",
+    "accountable",
+    "self-sufficient",
+    "self-starter",
+    "minimal supervision",
+    "independently"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Initiative",
+   "kind": "soft",
+   "aliases": [
+    "initiative",
+    "proactive",
+    "proactively",
+    "entrepreneurial",
+    "entrepreneurial mindset",
+    "drive continuous improvement",
+    "continuous improvement"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Relationship Building",
+   "kind": "soft",
+   "aliases": [
+    "building relationships",
+    "build relationships",
+    "relationship building",
+    "builds relationships",
+    "stakeholder management",
+    "stakeholders"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Presentation Skills",
+   "kind": "soft",
+   "aliases": [
+    "presentation",
+    "presentations",
+    "presenting",
+    "present"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Critical Thinking",
+   "kind": "soft",
+   "aliases": [
+    "critical thinking",
+    "judgment",
+    "judgement",
+    "well-judged decisions",
+    "decision making",
+    "decision-making"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Creativity",
+   "kind": "soft",
+   "aliases": [
+    "creativity",
+    "creative",
+    "innovative",
+    "innovation",
+    "think differently"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Commitment",
+   "kind": "soft",
+   "aliases": [
+    "committed",
+    "commitment",
+    "dedicated",
+    "dedication",
+    "passionate",
+    "passion"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Reliability",
+   "kind": "soft",
+   "aliases": [
+    "reliability",
+    "reliable",
+    "dependable"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Operational Excellence",
+   "kind": "soft",
+   "aliases": [
+    "operational excellence"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Customer Focus",
+   "kind": "soft",
+   "aliases": [
+    "customer focus",
+    "customer-focused",
+    "customer service",
+    "client-facing",
+    "customer-facing"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Influence",
+   "kind": "soft",
+   "aliases": [
+    "influence",
+    "influencing",
+    "persuade",
+    "negotiation"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Feedback",
+   "kind": "soft",
+   "aliases": [
+    "constructive feedback",
+    "feedback"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Interpersonal Skills",
+   "kind": "soft",
+   "aliases": [
+    "interpersonal",
+    "interpersonal skills",
+    "people skills"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Curiosity",
+   "kind": "soft",
+   "aliases": [
+    "curiosity",
+    "curious",
+    "eager to learn",
+    "continuous learning",
+    "growth mindset"
+   ],
+   "implies": []
+  },
+  {
+   "name": "Work Ethic",
+   "kind": "soft",
+   "aliases": [
+    "work ethic",
+    "hard-working",
+    "hardworking",
+    "motivated",
+    "self-motivated"
+   ],
+   "implies": []
+  }
+ ],
+ "notSkills": [
+  "a",
+  "ability",
+  "about",
+  "an",
+  "and",
+  "are",
+  "as",
+  "ast",
+  "at",
+  "b2b",
+  "b2c",
+  "ba",
+  "bachelor",
+  "bachelors",
+  "be",
+  "benefits",
+  "bonus",
+  "bs",
+  "bsc",
+  "by",
+  "ca",
+  "cad",
+  "can",
+  "canada",
+  "ceo",
+  "cst",
+  "cto",
+  "degree",
+  "diploma",
+  "dpsp",
+  "e.g",
+  "e.g.",
+  "eg",
+  "eg.",
+  "emburse",
+  "eoe",
+  "est",
+  "etc",
+  "experience",
+  "familiarity",
+  "faq",
+  "for",
+  "full-time",
+  "geotab",
+  "how",
+  "hr",
+  "hybrid",
+  "i.e",
+  "id",
+  "ie",
+  "in",
+  "inc",
+  "including",
+  "instagram",
+  "iot",
+  "is",
+  "it",
+  "job",
+  "jobs",
+  "k",
+  "knowledge",
+  "linkedin",
+  "llc",
+  "location",
+  "ltd",
+  "master",
+  "masters",
+  "msc",
+  "mst",
+  "must",
+  "nice",
+  "nst",
+  "of",
+  "ok",
+  "on",
+  "on-site",
+  "onsite",
+  "ontario",
+  "or",
+  "our",
+  "part-time",
+  "phd",
+  "phreesia",
+  "plus",
+  "preferred",
+  "pst",
+  "remote",
+  "required",
+  "requirements",
+  "role",
+  "rrsp",
+  "saas",
+  "salary",
+  "sme",
+  "staples",
+  "strong",
+  "such",
+  "team",
+  "teams",
+  "that",
+  "the",
+  "this",
+  "title",
+  "to",
+  "toronto",
+  "ui",
+  "understanding",
+  "us",
+  "usa",
+  "usd",
+  "ux",
+  "vp",
+  "we",
+  "what",
+  "when",
+  "where",
+  "who",
+  "why",
+  "will",
+  "with",
+  "year",
+  "years",
+  "you"
+ ],
+ "interchangeable": [
+  [
+   "xUnit",
+   "NUnit"
+  ]
+ ]
+}

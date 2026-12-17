@@ -259,6 +259,13 @@ SKILLS = [
     ("Work Ethic", SOFT, ["work ethic", "hard-working", "hardworking", "motivated", "self-motivated"], []),
 ]
 
+# Skills that can stand in for each other. When a posting asks for one,
+# the resume naming another in the same group counts as a match.
+# Example: "xUnit, NUnit" in a posting means either test framework will do.
+INTERCHANGEABLE = [
+    ["xUnit", "NUnit"],
+]
+
 # Words that look like tech terms but are not skills (used when spotting
 # extra keywords that are not in the lists above).
 NOT_SKILLS = {

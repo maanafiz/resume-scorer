@@ -4,6 +4,11 @@ Scores a resume against a job posting, the way Jobscan does: an overall match %,
 
 It runs on your own computer with plain Python 3. Nothing is sent anywhere, and it needs no account.
 
+
+## Web app
+
+The `web/` folder has a web version with the full report: skills tables, searchability, recruiter tips, formatting checks and highlighted text. It uses the same scoring as `scorer.py`. See [web/README.md](web/README.md).
+
 ## Run it
 
 1. Install Python 3 if you don't have it (python.org). On a Mac it is usually there already.
@@ -52,8 +57,6 @@ Tested on four Jobscan scans from December 2026, using the resume versions that 
 | Geotab | 55% | 57% |
 | Phreesia | 63% | 64% |
 
-On average it lands within 2 points. Four scans is a small test, so expect it to be off by more on some postings.
-
-To check it against your own Jobscan scans, make a `calibration` folder with `postings/<name>.txt`, `resumes/<name>.txt` and a `jobscan.txt` file with one `name score` line per job, then run `python3 calibrate.py`. The folder is left out of git, so your resume stays private.
+On average it lands within 2 points. Four scans is a small test, so expect it to be off by more on some postings. To re-check with new scans, add them to the `calibration` folder and run `python3 calibrate.py`.
 
 Only add a missing skill to your resume if it is true for you.
