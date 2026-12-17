@@ -182,7 +182,7 @@ function SkillSection({
   note?: string;
   onCopy: (msg: string) => void;
 }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("found");
   const found = rows.filter((r) => r.status !== "missing").length + extra.filter((e) => e.status === "match").length;
   const total = rows.length + extra.length;
   const missingNames = [...rows.filter((r) => r.status === "missing").map((r) => r.label), ...extra.filter((e) => e.status === "missing").map((e) => e.term)];
@@ -207,7 +207,7 @@ function SkillSection({
           <div className="chips" role="group" aria-label="Filter">
             {(["all", "missing", "found"] as Filter[]).map((f) => (
               <button key={f} className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)} type="button">
-                {f === "all" ? "All" : f === "missing" ? "To add" : "On resume"}
+                {f === "all" ? "All" : f === "missing" ? "Missing" : "Found"}
               </button>
             ))}
           </div>
